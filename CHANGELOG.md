@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1] - 2026-11-30
+
+### Changed
+
+- Both plugins keep their icon at `.claude-plugin/icon.png`, where the plugin directory looks
+  for it, instead of `assets/icon.png`. `plugin.json` names the new path.
+
 ## [0.4.0] - 2026-11-23
 
 ### Changed

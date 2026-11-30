@@ -31,7 +31,7 @@ const RELAYER_MCP_VERSION = '0.14.3';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const COMMANDS = [
   '/plugin marketplace add xns-cloud/xns-storage-plugin',
   '/plugin install xns-storage@xns-cloud',
