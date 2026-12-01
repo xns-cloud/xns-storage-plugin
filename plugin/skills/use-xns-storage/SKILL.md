@@ -18,20 +18,17 @@ S3 tools from the lines below. Name the cause when you know it:
 - The tools come from the XNS Relayer connector (`xns-relayer`), a separate plugin that runs on
   the computer. This plugin holds only these instructions. The connector is not installed when
   `/mcp` in Claude Code lists no `xns-relayer` server, or when the Cowork Plugins page does not
-  show `xns-relayer` as installed: give the install steps below.
+  show `xns-relayer` as installed: point to its install steps below.
 - In Claude Code with the connector installed (`/mcp` lists `xns-relayer`), its MCP server
   failed to start: run `/mcp` to see
   why, and check that `node --version` prints 24 or newer. Do not repeat the install steps.
 - If Node.js is missing, install Node.js 24 first, then restart Claude Code.
 - In claude.ai chat, the tools run only on a computer, so they cannot load here.
 
-If the connector is not installed yet, give the steps for a computer with Docker and Node.js 24.
-In Claude Code on that computer, run `/plugin marketplace add xns-cloud/xns-storage-plugin`,
-then `/plugin install xns-storage@xns-cloud` (skip this one when `xns-storage` is already
-installed from the Claude plugin directory), then `/plugin install xns-relayer@xns-cloud`. In
-Cowork, add the GitHub marketplace `xns-cloud/xns-storage-plugin` on the Plugins page and install
-`xns-relayer`, and `xns-storage` if it is not installed yet. If the person has no Relayer yet, say
-what XNS is first, and tell them to say "set up XNS storage" once both are installed.
+If the connector is not installed yet, give the steps for a computer with Docker and Node.js 24:
+install the `xns-relayer` plugin on that computer, in Claude Code or Cowork, by following the
+steps in its README: https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md. If the person has no Relayer yet, say what XNS is first, and tell
+them to say "set up XNS storage" once both are installed.
 
 ## Credentials
 

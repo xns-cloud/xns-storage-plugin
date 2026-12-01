@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.2] - 2026-12-01
+
+### Changed
+
+- `xns-storage` names the connector plugin, `xns-relayer`, and links its README for the
+  install steps, instead of giving the connector's install commands and package. The plugin
+  directory refuses a plugin whose text adds a server the plugin does not declare. The
+  install commands stay in the connector README and the repository README.
+
 ## [0.4.1] - 2026-11-30
 
 ### Changed

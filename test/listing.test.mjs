@@ -31,7 +31,8 @@ const RELAYER_MCP_VERSION = '0.14.3';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
+const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md';
 const COMMANDS = [
   '/plugin marketplace add xns-cloud/xns-storage-plugin',
   '/plugin install xns-storage@xns-cloud',
@@ -86,7 +87,7 @@ describe('listing', () => {
     assert.equal(connector.name, 'xns-relayer');
     assert.equal(connector.name, json(CONNECTOR_JSON).name);
     for (const e of mk.plugins) assert.ok(!('version' in e), `${e.name}: version in marketplace entry`);
-    for (const f of [README, CONNECTOR_README, 'README.md']) {
+    for (const f of [CONNECTOR_README, 'README.md']) {
       assert.ok(inOrder(read(f), COMMANDS), `${f}: install commands missing or out of order`);
       assert.ok(flat(read(f)).includes('from the Claude plugin directory, skip the second command'), `${f}: no directory note`);
     }
@@ -263,12 +264,12 @@ describe('listing', () => {
       for (const t of TOOLS) assert.ok(!before.includes(t), `${f}: ${t} named before the no-tools section`);
       const body = flat(section(text, head));
       const cause = body.indexOf('failed to start');
-      const steps = body.indexOf(COMMANDS[0]);
+      const steps = body.indexOf(CONNECTOR_LINK);
       assert.ok(cause >= 0 && cause < steps, `${f}: the cause comes after the install steps`);
       for (const s of [
-        'call no tool', 'skip every step that names a tool', ...COMMANDS, 'set up XNS storage', 'Docker',
+        'call no tool', 'skip every step that names a tool', CONNECTOR_LINK, 'set up XNS storage', 'Docker',
         'Node.js 24', 'claude.ai', 'failed to start', 'Node.js is missing', 'Do not repeat the install steps',
-        '`xns-relayer`', 'already installed from the Claude plugin directory',
+        '`xns-relayer`',
         'The connector is not installed when `/mcp` in Claude Code lists no `xns-relayer` server',
         'Cowork Plugins page does not show `xns-relayer` as installed',
       ]) {
@@ -324,7 +325,7 @@ describe('listing', () => {
       assert.ok(!/replaces `~\/\.xns\/credentials`|replace the file/.test(text), `${f}: still says the file is replaced`);
       const gated = flat(section(read(f), '## If the XNS tools are not loaded'));
       assert.ok(/connector is not installed yet/.test(gated), `${f}: install steps not gated on the connector being absent`);
-      assert.ok(gated.indexOf(COMMANDS[0]) > gated.search(/connector is not installed yet/), `${f}: install steps not gated on the connector being absent`);
+      assert.ok(gated.indexOf(CONNECTOR_LINK) > gated.search(/connector is not installed yet/), `${f}: install steps not gated on the connector being absent`);
     }
   });
 
@@ -465,6 +466,16 @@ describe('listing', () => {
     for (const f of files.filter((x) => !/\.(png|jpe?g|gif|webp|ico)$/i.test(x))) {
       assert.ok(!/\b(npx|uvx|bunx)\b/.test(read(f)), `${f}: names a package launcher`);
     }
+  });
+
+  test('plugin/ names the connector without its install commands or package address', () => {
+    for (const f of pluginFiles().filter((x) => /\.(md|json)$/i.test(x))) {
+      const t = read(f);
+      for (const bad of ['xns-relayer@', 'marketplace add', '@xns-cloud/relayer-mcp', 'npmjs.com', 'mcp add']) {
+        assert.ok(!t.includes(bad), `${f}: contains "${bad}"`);
+      }
+    }
+    for (const f of [README, ...SKILLS]) assert.ok(read(f).includes(CONNECTOR_LINK), `${f}: no link to the connector README`);
   });
 
   test('skill frontmatter has only name and description', () => {

@@ -8,38 +8,26 @@ stored, and confirm that storage works. Your part is four browser steps: sign up
 email link, confirm one claim and sign in to the Relayer dashboard. Claude never sees your password.
 
 This plugin holds the instructions. The tools that do the work come from the XNS Relayer
-connector (`xns-relayer`), a separate plugin that runs on your computer. Install both.
+connector, a separate plugin named `xns-relayer` that runs on your computer. Install both.
 
 ## Install
 
-In Claude Code, run these commands in order:
-
-```text
-/plugin marketplace add xns-cloud/xns-storage-plugin
-/plugin install xns-storage@xns-cloud
-/plugin install xns-relayer@xns-cloud
-```
-
-If you installed XNS Storage from the Claude plugin directory, skip the second command.
-Then say: set up XNS storage
+Install this plugin, then install the `xns-relayer` plugin by following the steps in its
+[README](https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md). Then say: set up XNS storage
 
 In claude.ai chat the XNS tools cannot load, because they run only on a computer. There the
-plugin explains XNS and gives these same steps to run on a computer with Docker and Node.js 24,
-in Claude Code or Cowork.
-
-In Cowork (the Claude desktop app), open the Plugins page, add the GitHub marketplace
-`xns-cloud/xns-storage-plugin` and install `xns-storage` and `xns-relayer`.
+plugin explains XNS and points to the `xns-relayer` README for a computer with Docker and
+Node.js 24, in Claude Code or Cowork.
 
 ## What's inside
 
 - **Skill `set-up-xns-storage`**: the onboarding sequence from sign-up to a verified bucket.
 - **Skill `use-xns-storage`**: pointing S3 tools at the Relayer and day-to-day changes.
 
-The connector, in its own plugin: the XNS Relayer MCP server
-([`@xns-cloud/relayer-mcp`](https://www.npmjs.com/package/@xns-cloud/relayer-mcp), open
+The connector, in its own plugin `xns-relayer`: the XNS Relayer MCP server (open
 source, [source code](https://github.com/xns-cloud/relayer-mcp)), with 15 tools for install,
-sign-in, health checks, settings, restarts and configuration backups. What it runs, sends and
-fetches is listed in its
+sign-in, health checks, settings, restarts and configuration backups. How to install it, and
+what it runs, sends and fetches, is in its
 [README](https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md).
 
 ## Requirements
