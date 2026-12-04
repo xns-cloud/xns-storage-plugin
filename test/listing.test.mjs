@@ -31,7 +31,7 @@ const RELAYER_MCP_VERSION = '0.14.3';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.4.2';
+const VERSION = '0.4.3';
 const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md';
 const COMMANDS = [
   '/plugin marketplace add xns-cloud/xns-storage-plugin',
@@ -185,10 +185,19 @@ describe('listing', () => {
     }
   });
 
-  test('icon file: tracked, PNG or JPEG, square, 512 to 2048 px, under 2 MB', () => {
-    const icon = json(PLUGIN_JSON).icon;
-    assert.ok(icon, 'manifest has no icon');
-    const rel = 'plugin/' + icon.replace(/^\.\//, '');
+  // The directory refuses images it cannot check from an organization it has not Verified,
+  // unless they match the live version, so plugin/ ships no icon. The connector keeps one.
+  test('plugin/ carries no image or font and its manifest names no icon', () => {
+    assert.ok(!('icon' in json(PLUGIN_JSON)), 'plugin.json names an icon');
+    for (const f of pluginFiles()) {
+      assert.ok(!/\.(png|jpe?g|gif|webp|ico|svg|bmp|ttf|otf|woff2?|eot)$/i.test(f), `image or font in plugin/: ${f}`);
+    }
+  });
+
+  test('connector icon file: tracked, PNG or JPEG, square, 512 to 2048 px, under 2 MB', () => {
+    const icon = json(CONNECTOR_JSON).icon;
+    assert.ok(icon, 'connector manifest has no icon');
+    const rel = 'connector/' + icon.replace(/^\.\//, '');
     git('ls-files', '--error-unmatch', '--', rel);
     const buf = readFileSync(path.join(ROOT, rel));
     assert.ok(buf.length < 2_000_000, `size ${buf.length}`);
@@ -408,14 +417,14 @@ describe('listing', () => {
     assert.equal(mk.plugins[1].description, json(CONNECTOR_JSON).description);
   });
 
-  const ALLOWED_EXT = /\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico)$/i;
+  const ALLOWED_EXT = /\.(md|txt|json|ya?ml)$/i;
   const ALLOWED_NAMES = ['LICENSE'];
   const pluginFiles = () =>
     git('ls-files', '--cached', '--others', '--exclude-standard', '-z', 'plugin').split('\0').filter(Boolean);
 
   test('every file under plugin/ has an allowed type, and no changelog', () => {
     const files = pluginFiles();
-    assert.ok(files.length >= 6, `found ${files.length} files`);
+    assert.ok(files.length >= 5, `found ${files.length} files`);
     for (const f of files) {
       assert.ok(ALLOWED_EXT.test(f) || ALLOWED_NAMES.includes(path.basename(f)), `disallowed file type: ${f}`);
       assert.ok(!/changelog/i.test(path.basename(f)), `changelog inside plugin/: ${f}`);
@@ -448,7 +457,7 @@ describe('listing', () => {
   });
 
   // The directory accepts local code only from organizations it has Verified, so the plugin it
-  // reads (plugin/) carries Markdown, JSON and the icon only. The MCP server lives in connector/.
+  // reads (plugin/) carries Markdown and JSON only. The MCP server lives in connector/.
   test('plugin/ holds no MCP server, hooks or launcher text', () => {
     const files = pluginFiles();
     for (const f of files) {

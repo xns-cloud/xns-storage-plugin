@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.3] - 2026-12-03
+
+### Removed
+
+- `xns-storage` no longer carries an icon: `plugin/.claude-plugin/icon.png` and the `icon`
+  field in its `plugin.json` are gone. The plugin directory refuses images it cannot check
+  from an organization it has not Verified unless they match the live version, and the plugin
+  has no live version yet. The `xns-relayer` connector keeps its icon.
+
 ## [0.4.2] - 2026-12-01
 
 ### Changed
