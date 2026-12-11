@@ -1,11 +1,11 @@
 # XNS Storage plugin for Claude
 
-S3-compatible cloud object storage from XNS, set up and managed by your AI assistant. $6.00 per TB per month. $0 egress, uncapped. 30-day minimum retention, no early-delete fee. A small gateway, the Relayer, runs in Docker on your own machine, which gives you control, privacy and a say in where your data lives; it speaks S3 locally and spreads your data across a network of independent storage hosts. Use it as cloud storage for backups and developer tools.
+S3-compatible cloud object storage from XNS, $12 plan, set up and managed by your AI assistant. The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee. Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it. A small gateway, the Relayer, runs in Docker on your own machine, which gives you control, privacy and a say in where your data lives; it speaks S3 locally and spreads your data across a network of independent storage hosts. Use it as cloud storage for backups and developer tools.
 
 With this plugin, Claude can check your machine, help you create an [XNS](https://xns.tech)
 account, install the Relayer, link it to your account, let you choose where your data is
 stored, and confirm that storage works. Your part is four browser steps: sign up, click one
-email link, confirm one claim and sign in to the Relayer dashboard. Claude never sees your password.
+email link, confirm one claim (adding a card if the page asks for one) and sign in to the Relayer dashboard. Claude never sees your password.
 
 This plugin holds the instructions. The tools that do the work come from the XNS Relayer
 connector, a separate plugin named `xns-relayer` that runs on your computer. Install both.

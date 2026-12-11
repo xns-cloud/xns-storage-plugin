@@ -1,7 +1,12 @@
 # XNS Storage plugin for Claude
 
 A Claude Code plugin marketplace for XNS S3-compatible cloud object storage.
-$6.00 per TB per month. $0 egress, uncapped. 30-day minimum retention, no early-delete fee.
+
+The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees.
+30-day minimum retention, no early-delete fee. Downloads are unlimited for ordinary use. If one
+account's traffic ever puts service to other customers at risk, we'll contact you and may limit it.
+See [xns.tech/ai-agent-storage](https://xns.tech/ai-agent-storage)
+for the $12 plan and [xns.tech/pricing](https://xns.tech/pricing) for pricing.
 
 It holds two plugins:
 

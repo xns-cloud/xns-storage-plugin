@@ -1,16 +1,17 @@
 ---
 name: set-up-xns-storage
-description: Use when the user wants S3-compatible cloud object storage, zero-egress storage, a backup target, or asks to set up XNS or the XNS Relayer. Walks the full onboarding with the XNS tools, from account sign-up to a verified bucket.
+description: Use when the user wants S3-compatible cloud object storage, storage with no download fees, a backup target, or asks to set up XNS or the XNS Relayer. Walks the full onboarding with the XNS tools, from account sign-up to a verified bucket.
 ---
 
 # Set up XNS storage
 
-S3-compatible cloud object storage from XNS, set up and managed by your AI assistant. $6.00 per TB per month. $0 egress, uncapped. 30-day minimum retention, no early-delete fee. The user runs
+S3-compatible cloud object storage from XNS, $12 plan, set up and managed by your AI assistant. The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee. Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it. The user runs
 a small gateway, the **Relayer**, in Docker on a machine they control. The Relayer speaks S3
 locally and spreads the data across the XNS network of independent storage hosts.
 
 The XNS tools do the work. The user only has to do four things in their own browser:
-create an account, click one email link, confirm one claim and sign in to the Relayer dashboard. Never ask the user for a
+create an account, click one email link, confirm one claim (adding a card if the page asks for one)
+and sign in to the Relayer dashboard. Never ask the user for a
 password, and never type one for them.
 
 ## If the XNS tools are not loaded
@@ -50,7 +51,12 @@ Run `check_prerequisites` first and read every line of its result.
 
 ## Onboarding, in order
 
-1. `start_registration`: give the user the sign-up link. They create the account in their browser.
+If the user already has an account, skip steps 1 and 2.
+
+1. `start_registration` with `plan: "twelve"`: first tell the user that the new account starts on
+   the $12 plan, which has no free tier. Then give them the sign-up link. They create the account
+   in their browser. If the reply has no `plan_note`, the connector is too old to choose the plan:
+   have the user update the `xns-relayer` plugin and run this step again before giving the link.
 2. `check_email_verified`: poll while they click the verification link.
 3. `install_relayer`: installs the released Relayer and its monitoring. Fresh installs only.
    If an `xns-relayer` container already exists, ask whether to keep it (skip to step 4) or
@@ -60,8 +66,13 @@ Run `check_prerequisites` first and read every line of its result.
 4. `check_relayer_health`: wait until the dashboard answers. Before the claim it reports the
    Relayer as awaiting its claim, because S3 starts only after the claim and the dashboard
    sign-in; go on to step 5. Step 7 needs S3 up.
-5. `start_claim`, then `check_claim_status`: give the user the claim link and wait while they
-   confirm it. This links the Relayer to their account. Then have the user sign in to the
+5. `start_claim` with `plan: "twelve"`, then `check_claim_status`: pass on the `plan_note` in the
+   reply, give the user the claim link and wait while they confirm it. This links the Relayer to
+   their account. If the page or a tool says a payment method is needed, the user adds a card, then
+   returns to the claim page; if the link has expired, run this step again with the same plan.
+   The plan choice does not change an existing account. Adding a card to a free-tier account moves
+   it to the free tier that can bill for use past the free amount, not to the $12 plan: tell the
+   user so before they add one. Then have the user sign in to the
    dashboard at `http://<host>:8888` with the same account: S3 starts only after that sign-in.
 6. `get_host_tags`, then `configure_vpd`: let the user choose where their data lives (for
    example by region or durability). Use `dry_run: true` first and show how many hosts match.

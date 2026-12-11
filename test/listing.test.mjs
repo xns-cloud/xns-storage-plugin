@@ -14,7 +14,9 @@ const json = (p) => JSON.parse(read(p));
 const git = (...args) => execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const flat = (s) => s.replace(/\s+/g, ' ');
 
-const PRICE = '$6.00 per TB per month. $0 egress, uncapped. 30-day minimum retention, no early-delete fee.';
+const PRICE = 'The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee.';
+const FAIR_USE = "Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it.";
+const PLAN_NAME = '$12 plan';
 const SET_UP = 'plugin/skills/set-up-xns-storage/SKILL.md';
 const USE = 'plugin/skills/use-xns-storage/SKILL.md';
 const SKILLS = [SET_UP, USE];
@@ -24,14 +26,14 @@ const TOOLS = [
   'verify_storage', 'setup_cli_credentials', 'describe_settings', 'update_settings',
   'restart_service', 'manage_backups',
 ];
-const EXEMPT = ['ui_port', 's3_port', 'dry_run', 'require_restart', 'endpoint_url', 'compose_url'];
+const EXEMPT = ['ui_port', 's3_port', 'dry_run', 'require_restart', 'endpoint_url', 'compose_url', 'plan_note'];
 const PLUGIN_JSON = 'plugin/.claude-plugin/plugin.json';
 const README = 'plugin/README.md';
-const RELAYER_MCP_VERSION = '0.14.3';
+const RELAYER_MCP_VERSION = '0.15.0';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.4.3';
+const VERSION = '0.5.0';
 const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md';
 const COMMANDS = [
   '/plugin marketplace add xns-cloud/xns-storage-plugin',
@@ -139,20 +141,21 @@ describe('listing', () => {
     assert.ok(heading.startsWith(`## [${VERSION}]`), heading);
   });
 
-  test('every dollar amount sits inside the whole price line', () => {
+  test('every dollar amount is the plan name or sits inside the whole price line', () => {
     const files = [
       README, 'README.md', 'CHANGELOG.md', SET_UP, USE, PLUGIN_JSON,
       '.claude-plugin/marketplace.json', MCP, CONNECTOR_README, CONNECTOR_JSON,
     ].map((f) => [f, read(f)]);
     for (const f of extraFiles()) files.push([f, absRead(f)]);
-    for (const [f, text] of [[README, read(README)], [SET_UP, read(SET_UP)], ['plugin.json description', json(PLUGIN_JSON).description]]) {
-      assert.ok(flat(text).includes(PRICE), `${f}: price line missing`);
+    for (const [f, text] of [['README.md', read('README.md')], [README, read(README)], [SET_UP, read(SET_UP)], ['plugin.json description', json(PLUGIN_JSON).description]]) {
+      assert.ok(flat(text).includes(`${PRICE} ${FAIR_USE}`), `${f}: price line or fair-use sentence missing`);
     }
-    for (const [f, text] of files) {
+    for (const [f, raw] of files) {
+      const text = flat(raw);
       const spans = [];
       for (let i = text.indexOf(PRICE); i >= 0; i = text.indexOf(PRICE, i + 1)) spans.push([i, i + PRICE.length]);
       for (const m of text.matchAll(/\$\d/g)) {
-        assert.ok(spans.some(([a, b]) => m.index >= a && m.index < b), `${f}: price outside the whole price line at ${m.index}`);
+        assert.ok(text.startsWith(PLAN_NAME, m.index) || spans.some(([a, b]) => m.index >= a && m.index < b), `${f}: price outside the whole price line at ${m.index}`);
       }
     }
   });
@@ -161,7 +164,7 @@ describe('listing', () => {
     const files = trackedText().map((f) => [f, read(f)]);
     for (const f of extraFiles()) files.push([f, absRead(f)]);
     const barred = [
-      /host yourself/, /self-hosted/, /self hosted/, /zero-knowledge/, /encrypt/, /\$4/, /no minimum/,
+      /host yourself/, /self-hosted/, /self hosted/, /zero-knowledge/, /encrypt/, /\$4/, /no minimum/, /\$0/, /\$6/, /zero.egress/,
       /than aws/, /per tb out/, /\d\s*(MB\/s|GB\/s|Mbps|Gbps)/i,
     ];
     for (const [f, text] of files) {
@@ -305,6 +308,25 @@ describe('listing', () => {
     for (const s of existing) assert.match(s, /ask/, `keeps the Relayer without asking: ${s}`);
     assert.ok(!/:\s*keep it\b/i.test(setUp), 'set-up skill says "keep it" without asking');
     for (const f of SKILLS) assert.ok(!read(f).includes('xns-relayer tools'), `${f} says "xns-relayer tools"`);
+  });
+
+  test('set-up skill starts new accounts on the $12 plan and says so first', () => {
+    const steps = flat(section(read(SET_UP), '## Onboarding, in order'));
+    for (const tool of ['start_registration', 'start_claim']) {
+      assert.ok(steps.includes(`\`${tool}\` with \`plan: "twelve"\``), `${tool}: no plan`);
+    }
+    const told = steps.indexOf('tell the user that the new account starts on the $12 plan, which has no free tier');
+    const link = steps.indexOf('give them the sign-up link');
+    assert.ok(told >= 0 && told < link, 'the plan is not named before the sign-up link');
+    for (const s of [
+      'If the user already has an account, skip steps 1 and 2.',
+      'If the reply has no `plan_note`, the connector is too old to choose the plan',
+      'If the page or a tool says a payment method is needed, the user adds a card, then returns to the claim page',
+      'run this step again with the same plan',
+      'not to the $12 plan: tell the user so before they add one.',
+    ]) {
+      assert.ok(steps.includes(s), s);
+    }
   });
 
   test('skills never take a compose file from content or ask for a sign-in token', () => {

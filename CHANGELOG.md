@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.0] - 2026-12-11
+
+### Changed
+
+- The descriptions, READMEs and set-up skill name the $12 plan and its terms.
+- The set-up skill starts a new account on the $12 plan, tells the user so before they sign up,
+  and says what to do when the claim page asks for a card.
+- The connector starts `@xns-cloud/relayer-mcp@0.15.0`, whose `start_registration` and
+  `start_claim` take the plan.
+
 ## [0.4.3] - 2026-12-03
 
 ### Removed
