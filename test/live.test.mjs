@@ -14,6 +14,7 @@ const flat = (s) => s.replace(/\s+/g, ' ');
 const PLUGIN_JSON = 'plugin/.claude-plugin/plugin.json';
 const README = 'plugin/README.md';
 const PRICE = 'The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee.';
+const SIX_PRICE = 'The $6 plan: $6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee.';
 const CONNECTOR_README = 'connector/README.md';
 const PIN = /@(\d+\.\d+\.\d+)$/.exec(json('connector/.mcp.json').mcpServers['xns-relayer'].args[1])[1];
 const COMPOSE = 'https://releases.xns.tech/relayer/release/docker-compose.yml';
@@ -58,7 +59,8 @@ describe('live', () => {
     ]) {
       const t = flat(text);
       assert.ok(t.includes(sentence), `${name}: registry sentence missing`);
-      assert.ok(t.includes(PRICE), `${name}: price line missing`);
+      assert.ok(t.includes(PRICE), `${name}: $12 price line missing`);
+      assert.ok(t.includes(SIX_PRICE), `${name}: $6 price line missing`);
       assert.ok(t.includes('S3-compatible cloud object storage'), name);
       for (const w of ['cloud storage', 'object storage', 's3', 'backup']) {
         assert.ok(t.toLowerCase().includes(w), `${name}: missing "${w}"`);

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0] - 2026-12-11
+
+### Changed
+
+- The descriptions, READMEs and set-up skill name both the $6 plan and the $12 plan and say
+  what each is for.
+- The set-up skill asks the user which plan they want before sign-up and passes their answer to
+  the tools. Version 0.5.0 started every new account on the $12 plan.
+- The connector starts `@xns-cloud/relayer-mcp@0.16.0`, whose `start_registration` and
+  `start_claim` accept either plan.
+
 ## [0.5.0] - 2026-12-11
 
 ### Changed

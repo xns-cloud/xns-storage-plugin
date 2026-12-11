@@ -15,8 +15,11 @@ const git = (...args) => execFileSync('git', ['-C', ROOT, ...args], { encoding: 
 const flat = (s) => s.replace(/\s+/g, ' ');
 
 const PRICE = 'The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee.';
+const SIX_PRICE = 'The $6 plan: $6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee.';
+const CHOICE = 'Choose the $6 plan for backups, archives and trying XNS out. Choose the $12 plan for data you read often, such as AI agents and RAG.';
 const FAIR_USE = "Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it.";
-const PLAN_NAME = '$12 plan';
+const PLAN_NAMES = ['$6 plan', '$12 plan'];
+const REGISTRY_PRICES = '$6 or $12 per TB a month';
 const SET_UP = 'plugin/skills/set-up-xns-storage/SKILL.md';
 const USE = 'plugin/skills/use-xns-storage/SKILL.md';
 const SKILLS = [SET_UP, USE];
@@ -29,11 +32,11 @@ const TOOLS = [
 const EXEMPT = ['ui_port', 's3_port', 'dry_run', 'require_restart', 'endpoint_url', 'compose_url', 'plan_note'];
 const PLUGIN_JSON = 'plugin/.claude-plugin/plugin.json';
 const README = 'plugin/README.md';
-const RELAYER_MCP_VERSION = '0.15.0';
+const RELAYER_MCP_VERSION = '0.16.0';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md';
 const COMMANDS = [
   '/plugin marketplace add xns-cloud/xns-storage-plugin',
@@ -148,14 +151,18 @@ describe('listing', () => {
     ].map((f) => [f, read(f)]);
     for (const f of extraFiles()) files.push([f, absRead(f)]);
     for (const [f, text] of [['README.md', read('README.md')], [README, read(README)], [SET_UP, read(SET_UP)], ['plugin.json description', json(PLUGIN_JSON).description]]) {
-      assert.ok(flat(text).includes(`${PRICE} ${FAIR_USE}`), `${f}: price line or fair-use sentence missing`);
+      assert.ok(flat(text).includes(`${PRICE} ${FAIR_USE}`), `${f}: $12 price line or fair-use sentence missing`);
+      assert.ok(flat(text).includes(SIX_PRICE), `${f}: $6 price line missing`);
+      assert.ok(flat(text).includes(CHOICE), `${f}: which plan suits whom is missing`);
     }
     for (const [f, raw] of files) {
       const text = flat(raw);
       const spans = [];
-      for (let i = text.indexOf(PRICE); i >= 0; i = text.indexOf(PRICE, i + 1)) spans.push([i, i + PRICE.length]);
+      for (const known of [PRICE, SIX_PRICE, REGISTRY_PRICES]) {
+        for (let i = text.indexOf(known); i >= 0; i = text.indexOf(known, i + 1)) spans.push([i, i + known.length]);
+      }
       for (const m of text.matchAll(/\$\d/g)) {
-        assert.ok(text.startsWith(PLAN_NAME, m.index) || spans.some(([a, b]) => m.index >= a && m.index < b), `${f}: price outside the whole price line at ${m.index}`);
+        assert.ok(PLAN_NAMES.some((name) => text.startsWith(name, m.index)) || spans.some(([a, b]) => m.index >= a && m.index < b), `${f}: price outside the whole price line at ${m.index}`);
       }
     }
   });
@@ -164,7 +171,7 @@ describe('listing', () => {
     const files = trackedText().map((f) => [f, read(f)]);
     for (const f of extraFiles()) files.push([f, absRead(f)]);
     const barred = [
-      /host yourself/, /self-hosted/, /self hosted/, /zero-knowledge/, /encrypt/, /\$4/, /no minimum/, /\$0/, /\$6/, /zero.egress/,
+      /host yourself/, /self-hosted/, /self hosted/, /zero-knowledge/, /encrypt/, /\$4/, /no minimum/, /\$0/, /zero.egress/,
       /than aws/, /per tb out/, /\d\s*(MB\/s|GB\/s|Mbps|Gbps)/i,
     ];
     for (const [f, text] of files) {
@@ -310,19 +317,24 @@ describe('listing', () => {
     for (const f of SKILLS) assert.ok(!read(f).includes('xns-relayer tools'), `${f} says "xns-relayer tools"`);
   });
 
-  test('set-up skill starts new accounts on the $12 plan and says so first', () => {
+  test('set-up skill asks which plan first and passes the answer to both tools', () => {
     const steps = flat(section(read(SET_UP), '## Onboarding, in order'));
-    for (const tool of ['start_registration', 'start_claim']) {
-      assert.ok(steps.includes(`\`${tool}\` with \`plan: "twelve"\``), `${tool}: no plan`);
-    }
-    const told = steps.indexOf('tell the user that the new account starts on the $12 plan, which has no free tier');
-    const link = steps.indexOf('give them the sign-up link');
-    assert.ok(told >= 0 && told < link, 'the plan is not named before the sign-up link');
+    const asks = steps.indexOf('ask which one they want. Do not choose for them, and wait for the answer before step 1');
+    const six = steps.indexOf('- **$6 plan**, `plan: "six"`: starts with a 100 GB free tier.');
+    const twelve = steps.indexOf('- **$12 plan**, `plan: "twelve"`: unlimited downloads and no request fees, with no free tier');
+    const signUp = steps.indexOf('1. `start_registration` with the plan they picked');
+    const claim = steps.indexOf('5. `start_claim` with the same plan');
+    assert.ok(asks >= 0 && asks < six && six < twelve && twelve < signUp && signUp < claim, `order: ${[asks, six, twelve, signUp, claim]}`);
+    // No step names a plan of its own: the choice is the user's.
+    assert.ok(!steps.slice(signUp).includes('plan: "'), 'a step picks the plan');
+    const note = steps.indexOf('pass on the `plan_note` in the reply, then give them the sign-up link');
+    assert.ok(note > signUp, 'the plan note is not passed on before the sign-up link');
     for (const s of [
-      'If the user already has an account, skip steps 1 and 2.',
-      'If the reply has no `plan_note`, the connector is too old to choose the plan',
+      'If the user already has an account, skip the plan question and steps 1 and 2.',
+      'If the tool refuses the plan, or the reply has no `plan_note`, the connector is too old to choose the plan',
       'If the page or a tool says a payment method is needed, the user adds a card, then returns to the claim page',
       'run this step again with the same plan',
+      'if you passed a plan, pass on the `plan_note` in the reply; then give the user the claim link',
       'not to the $12 plan: tell the user so before they add one.',
     ]) {
       assert.ok(steps.includes(s), s);

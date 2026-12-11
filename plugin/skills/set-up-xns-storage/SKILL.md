@@ -1,11 +1,11 @@
 ---
 name: set-up-xns-storage
-description: Use when the user wants S3-compatible cloud object storage, storage with no download fees, a backup target, or asks to set up XNS or the XNS Relayer. Walks the full onboarding with the XNS tools, from account sign-up to a verified bucket.
+description: Use when the user wants S3-compatible cloud object storage, a backup target, storage with a free tier, storage with no download fees for AI agents or RAG, asks which XNS plan to pick, or asks to set up XNS or the XNS Relayer. Walks the full onboarding with the XNS tools, from account sign-up to a verified bucket.
 ---
 
 # Set up XNS storage
 
-S3-compatible cloud object storage from XNS, $12 plan, set up and managed by your AI assistant. The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee. Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it. The user runs
+S3-compatible cloud object storage from XNS: $6 or $12 per TB a month, set up by your AI assistant. The $6 plan: $6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee. The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee. Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it. Choose the $6 plan for backups, archives and trying XNS out. Choose the $12 plan for data you read often, such as AI agents and RAG. The user runs
 a small gateway, the **Relayer**, in Docker on a machine they control. The Relayer speaks S3
 locally and spreads the data across the XNS network of independent storage hosts.
 
@@ -51,12 +51,20 @@ Run `check_prerequisites` first and read every line of its result.
 
 ## Onboarding, in order
 
-If the user already has an account, skip steps 1 and 2.
+If the user already has an account, skip the plan question and steps 1 and 2.
 
-1. `start_registration` with `plan: "twelve"`: first tell the user that the new account starts on
-   the $12 plan, which has no free tier. Then give them the sign-up link. They create the account
-   in their browser. If the reply has no `plan_note`, the connector is too old to choose the plan:
-   have the user update the `xns-relayer` plugin and run this step again before giving the link.
+**Ask which plan first.** Unless the user has already said, tell them about both plans in a line
+each and ask which one they want. Do not choose for them, and wait for the answer before step 1:
+
+- **$6 plan**, `plan: "six"`: starts with a 100 GB free tier. For backups, archives and trying
+  XNS out.
+- **$12 plan**, `plan: "twelve"`: unlimited downloads and no request fees, with no free tier, so
+  the claim page asks for a card. For data they read often, such as AI agents and RAG.
+
+1. `start_registration` with the plan they picked: pass on the `plan_note` in the reply, then give
+   them the sign-up link. They create the account in their browser. If the tool refuses the plan, or
+   the reply has no `plan_note`, the connector is too old to choose the plan: have the user update
+   the `xns-relayer` plugin and run this step again before giving the link.
 2. `check_email_verified`: poll while they click the verification link.
 3. `install_relayer`: installs the released Relayer and its monitoring. Fresh installs only.
    If an `xns-relayer` container already exists, ask whether to keep it (skip to step 4) or
@@ -66,10 +74,11 @@ If the user already has an account, skip steps 1 and 2.
 4. `check_relayer_health`: wait until the dashboard answers. Before the claim it reports the
    Relayer as awaiting its claim, because S3 starts only after the claim and the dashboard
    sign-in; go on to step 5. Step 7 needs S3 up.
-5. `start_claim` with `plan: "twelve"`, then `check_claim_status`: pass on the `plan_note` in the
-   reply, give the user the claim link and wait while they confirm it. This links the Relayer to
-   their account. If the page or a tool says a payment method is needed, the user adds a card, then
-   returns to the claim page; if the link has expired, run this step again with the same plan.
+5. `start_claim` with the same plan (none for an account they already had), then
+   `check_claim_status`: if you passed a plan, pass on the `plan_note` in the reply; then give the
+   user the claim link and wait while they confirm it. This links the Relayer to their account.
+   If the page or a tool says a payment method is needed, the user adds a card, then returns to
+   the claim page; if the link has expired, run this step again with the same plan.
    The plan choice does not change an existing account. Adding a card to a free-tier account moves
    it to the free tier that can bill for use past the free amount, not to the $12 plan: tell the
    user so before they add one. Then have the user sign in to the
