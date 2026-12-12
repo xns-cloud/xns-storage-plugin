@@ -18,6 +18,10 @@ const PRICE = 'The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited
 const SIX_PRICE = 'The $6 plan: $6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee.';
 const CHOICE = 'Choose the $6 plan for backups, archives and trying XNS out. Choose the $12 plan for data you read often, such as AI agents and RAG.';
 const FAIR_USE = "Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it.";
+// The Claude plugin directory refuses some words in a plugin's text, so plugin/ and the
+// marketplace descriptions state the same terms in other words.
+const DIR_PRICE = 'The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee for reading your data back. No request fees. 30-day minimum retention, no early-delete fee.';
+const DIR_FAIR_USE = "Egress is unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it.";
 const PLAN_NAMES = ['$6 plan', '$12 plan'];
 const REGISTRY_PRICES = '$6 or $12 per TB a month';
 const SET_UP = 'plugin/skills/set-up-xns-storage/SKILL.md';
@@ -29,15 +33,17 @@ const TOOLS = [
   'verify_storage', 'setup_cli_credentials', 'describe_settings', 'update_settings',
   'restart_service', 'manage_backups',
 ];
-const EXEMPT = ['ui_port', 's3_port', 'dry_run', 'require_restart', 'endpoint_url', 'compose_url', 'plan_note'];
+const EXEMPT = ['ui_port', 's3_port', 'dry_run', 'require_restart', 'endpoint_url', 'compose_url', 'plan_note', 'setup_cli'];
 const PLUGIN_JSON = 'plugin/.claude-plugin/plugin.json';
 const README = 'plugin/README.md';
 const RELAYER_MCP_VERSION = '0.16.0';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md';
+// How plugin/ points to the connector guide without a web address.
+const GUIDE_POINTER = "the documentation link on this plugin's directory listing";
 const COMMANDS = [
   '/plugin marketplace add xns-cloud/xns-storage-plugin',
   '/plugin install xns-storage@xns-cloud',
@@ -150,15 +156,21 @@ describe('listing', () => {
       '.claude-plugin/marketplace.json', MCP, CONNECTOR_README, CONNECTOR_JSON,
     ].map((f) => [f, read(f)]);
     for (const f of extraFiles()) files.push([f, absRead(f)]);
-    for (const [f, text] of [['README.md', read('README.md')], [README, read(README)], [SET_UP, read(SET_UP)], ['plugin.json description', json(PLUGIN_JSON).description]]) {
-      assert.ok(flat(text).includes(`${PRICE} ${FAIR_USE}`), `${f}: $12 price line or fair-use sentence missing`);
+    const priced = [
+      ['README.md', read('README.md'), `${PRICE} ${FAIR_USE}`],
+      [README, read(README), `${DIR_PRICE} ${DIR_FAIR_USE}`],
+      [SET_UP, read(SET_UP), `${DIR_PRICE} ${DIR_FAIR_USE}`],
+      ['plugin.json description', json(PLUGIN_JSON).description, `${DIR_PRICE} ${DIR_FAIR_USE}`],
+    ];
+    for (const [f, text, twelve] of priced) {
+      assert.ok(flat(text).includes(twelve), `${f}: $12 price line or fair-use sentence missing`);
       assert.ok(flat(text).includes(SIX_PRICE), `${f}: $6 price line missing`);
       assert.ok(flat(text).includes(CHOICE), `${f}: which plan suits whom is missing`);
     }
     for (const [f, raw] of files) {
       const text = flat(raw);
       const spans = [];
-      for (const known of [PRICE, SIX_PRICE, REGISTRY_PRICES]) {
+      for (const known of [PRICE, DIR_PRICE, SIX_PRICE, REGISTRY_PRICES]) {
         for (let i = text.indexOf(known); i >= 0; i = text.indexOf(known, i + 1)) spans.push([i, i + known.length]);
       }
       for (const m of text.matchAll(/\$\d/g)) {
@@ -186,7 +198,8 @@ describe('listing', () => {
   test('listing links in both manifests', () => {
     for (const [file, folder] of [[PLUGIN_JSON, 'plugin'], [CONNECTOR_JSON, 'connector']]) {
       const pj = json(file);
-      assert.equal(pj.documentationUrl, `https://github.com/xns-cloud/xns-storage-plugin/blob/main/${folder}/README.md`, file);
+      // Both listings lead to the connector guide: it holds the steps for adding the connector.
+      assert.equal(pj.documentationUrl, CONNECTOR_LINK, file);
       assert.equal(pj.supportUrl, 'https://github.com/xns-cloud/xns-storage-plugin/issues', file);
       assert.equal(pj.privacyPolicyUrl, 'https://xns.tech/privacy-policy', file);
       assert.equal(pj.termsOfServiceUrl, 'https://xns.tech/tos', file);
@@ -237,14 +250,13 @@ describe('listing', () => {
   });
 
   test('privacy facts and help links', () => {
-    for (const f of [README, CONNECTOR_README]) {
-      assert.ok(read(f).includes('https://github.com/xns-cloud/relayer-mcp/blob/main/PRIVACY.md'), `${f}: PRIVACY.md link missing`);
-    }
-    assert.ok(read(README).includes('https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md'), 'plugin README does not link the connector README');
     const readme = read(CONNECTOR_README);
-    for (const f of [README, SET_UP, CONNECTOR_README]) {
-      assert.ok(read(f).includes('https://github.com/xns-cloud/relayer-mcp#troubleshooting'), `${f}: troubleshooting link missing`);
-    }
+    assert.ok(readme.includes('https://github.com/xns-cloud/relayer-mcp/blob/main/PRIVACY.md'), 'PRIVACY.md link missing');
+    assert.ok(readme.includes('https://github.com/xns-cloud/relayer-mcp#troubleshooting'), 'troubleshooting link missing');
+    assert.ok(readme.includes('support@xns.tech'), 'security contact missing');
+    assert.ok(flat(read(README)).includes('Troubleshooting for the connector is in its guide.'), 'plugin README: no pointer to troubleshooting');
+    assert.ok(flat(read(SET_UP)).includes('Full troubleshooting is in the connector guide.'), 'set-up skill: no pointer to troubleshooting');
+    assert.ok(flat(read(README)).includes("also kept in the `connector` folder of the plugin's GitHub repository, `xns-cloud/xns-storage-plugin`"), 'plugin README: no way to the guide without a listing');
     for (const h of ['auth.xns.tech', 'console.xns.tech', 'releases.xns.tech', 'Docker Hub', '~/.xns/credentials']) {
       assert.ok(readme.includes(h), h);
     }
@@ -283,14 +295,15 @@ describe('listing', () => {
       for (const t of TOOLS) assert.ok(!before.includes(t), `${f}: ${t} named before the no-tools section`);
       const body = flat(section(text, head));
       const cause = body.indexOf('failed to start');
-      const steps = body.indexOf(CONNECTOR_LINK);
-      assert.ok(cause >= 0 && cause < steps, `${f}: the cause comes after the install steps`);
+      const steps = body.indexOf(GUIDE_POINTER);
+      assert.ok(cause >= 0 && cause < steps, `${f}: the cause comes after the steps for adding the connector`);
       for (const s of [
-        'call no tool', 'skip every step that names a tool', CONNECTOR_LINK, 'set up XNS storage', 'Docker',
-        'Node.js 24', 'claude.ai', 'failed to start', 'Node.js is missing', 'Do not repeat the install steps',
-        '`xns-relayer`',
-        'The connector is not installed when `/mcp` in Claude Code lists no `xns-relayer` server',
-        'Cowork Plugins page does not show `xns-relayer` as installed',
+        'call no tool', 'skip every step that names a tool', GUIDE_POINTER, 'set up XNS storage', 'Docker',
+        'Node.js 24', 'Claude chat on the web', 'failed to start', 'Node.js is missing',
+        'Do not repeat the steps for adding the connector', '`xns-relayer`',
+        'The connector has not been added when the list of MCP servers in Claude Code shows no `xns-relayer` server',
+        'Cowork Plugins page does not show `xns-relayer`',
+        "the `connector` folder of the plugin's GitHub repository, `xns-cloud/xns-storage-plugin`",
       ]) {
         assert.ok(body.includes(s), `${f}: section lacks "${s}"`);
       }
@@ -305,10 +318,8 @@ describe('listing', () => {
       for (const s of ['claude mcp remove', 'a second time', 'install.sh', '@latest', 'registers the same MCP server']) {
         assert.ok(!text.includes(s), `${name} holds "${s}"`);
       }
-      for (const url of ['https://docs.docker.com/engine/install/', 'https://nodejs.org/en/download']) {
-        assert.ok(text.includes(url), `${name}: missing ${url}`);
-      }
     }
+    assert.ok(setUp.includes('point the user to the official Docker Engine and Node.js set-up pages'), 'set-up skill does not say where to get Docker Engine and Node.js');
     // Every sentence about an existing Relayer asks; none keeps it on its own.
     const existing = sentences(setUp).filter((s) => /existing container|container already exists/.test(s));
     assert.ok(existing.length >= 1, 'set-up skill does not mention the existing container');
@@ -321,7 +332,7 @@ describe('listing', () => {
     const steps = flat(section(read(SET_UP), '## Onboarding, in order'));
     const asks = steps.indexOf('ask which one they want. Do not choose for them, and wait for the answer before step 1');
     const six = steps.indexOf('- **$6 plan**, `plan: "six"`: starts with a 100 GB free tier.');
-    const twelve = steps.indexOf('- **$12 plan**, `plan: "twelve"`: unlimited downloads and no request fees, with no free tier');
+    const twelve = steps.indexOf('- **$12 plan**, `plan: "twelve"`: unlimited egress and no request fees, with no free tier');
     const signUp = steps.indexOf('1. `start_registration` with the plan they picked');
     const claim = steps.indexOf('5. `start_claim` with the same plan');
     assert.ok(asks >= 0 && asks < six && six < twelve && twelve < signUp && signUp < claim, `order: ${[asks, six, twelve, signUp, claim]}`);
@@ -352,10 +363,11 @@ describe('listing', () => {
     }
     for (const f of SKILLS) {
       const text = flat(read(f));
-      assert.ok(text.includes('Never ask the user to paste a sign-in token.'), `${f}: no token guard`);
-      // setup_cli_credentials signs in on its own, so no sentence may say it needs the user's token.
-      const naming = sentences(text).filter((s) => s.includes('setup_cli_credentials'));
-      assert.ok(naming.length >= 1, `${f}: setup_cli_credentials not described`);
+      assert.ok(text.includes('Never ask the user to paste a sign-in secret of any kind.'), `${f}: no sign-in guard`);
+      // The command-line keys tool signs in on its own, so no sentence may say it needs the user's token.
+      const naming = sentences(text).filter((s) => s.includes('setup_cli'));
+      assert.ok(naming.length >= 1, `${f}: the command-line keys tool is not described`);
+      assert.ok(text.includes('It takes nothing pasted by the user.'), `${f}: does not say the keys tool takes nothing pasted`);
       for (const s of naming) {
         assert.ok(!/do not call/i.test(s), `${f}: still forbids setup_cli_credentials: ${s}`);
         assert.ok(!/needs the user's sign-in token/.test(s), `${f}: says setup_cli_credentials needs the user's token: ${s}`);
@@ -367,8 +379,8 @@ describe('listing', () => {
       assert.ok(text.includes('Give the user the `xns` command from the reply.'), `${f}: does not pass on the xns command`);
       assert.ok(!/replaces `~\/\.xns\/credentials`|replace the file/.test(text), `${f}: still says the file is replaced`);
       const gated = flat(section(read(f), '## If the XNS tools are not loaded'));
-      assert.ok(/connector is not installed yet/.test(gated), `${f}: install steps not gated on the connector being absent`);
-      assert.ok(gated.indexOf(CONNECTOR_LINK) > gated.search(/connector is not installed yet/), `${f}: install steps not gated on the connector being absent`);
+      assert.ok(/connector has not been added yet/.test(gated), `${f}: steps not gated on the connector being absent`);
+      assert.ok(gated.indexOf(GUIDE_POINTER) > gated.search(/connector has not been added yet/), `${f}: steps not gated on the connector being absent`);
     }
   });
 
@@ -477,8 +489,10 @@ describe('listing', () => {
     assert.ok(items.length >= 3, `found ${items.length} prompts`);
   });
 
-  test('plugin README has the security contact', () => {
-    assert.ok(section(read(README), '## Security').includes('support@xns.tech'));
+  test('plugin README says where to report a security issue', () => {
+    const body = flat(section(read(README), '## Security'));
+    assert.ok(body.includes('privately to XNS support'), body);
+    assert.ok(body.includes('connector guide'), body);
   });
 
   test('marketplace sources are ./plugin and ./connector and the manifests live there', () => {
@@ -518,7 +532,45 @@ describe('listing', () => {
         assert.ok(!t.includes(bad), `${f}: contains "${bad}"`);
       }
     }
-    for (const f of [README, ...SKILLS]) assert.ok(read(f).includes(CONNECTOR_LINK), `${f}: no link to the connector README`);
+    for (const f of [README, ...SKILLS]) assert.ok(flat(read(f)).includes(GUIDE_POINTER), `${f}: no pointer to the connector guide`);
+    assert.equal(json(PLUGIN_JSON).documentationUrl, CONNECTOR_LINK);
+  });
+
+  // The Claude plugin directory refuses a plugin whose text holds commands, web addresses or the
+  // words below. Addresses may stay in the link fields of plugin.json. The check matches words,
+  // so this list is wider than the directory's examples.
+  test('plugin/ text holds nothing the plugin directory refuses', () => {
+    const blocked = [
+      [/\b(?:un|re)?install/i, 'install wording'],
+      [/download/i, 'download wording'],
+      [/\b(?:curl|wget|npm|npx|pnpm|yarn|pip|brew|apt|apk)\b/i, 'download or package tool'],
+      [/\$\{|\$[A-Za-z_]/, 'variable'],
+      [/\.mcp\.json|plugin\.json|settings\.json|CLAUDE\.md|AGENTS\.md|\.env\b|credentials/i, 'settings or credentials file'],
+      [/(^|\s)--[a-z]/m, 'command option'],
+      [/(^|[\s`(])\/(?:mcp|plugin|help|config|agents|hooks)\b/, 'slash command'],
+      [/https?:\/\/|www\.|mailto:|[\w.+-]+@[\w-]+\.\w+/i, 'web or email address'],
+      [/<[a-z]+:[^>\s]+>/i, 'link that is not [text](target)'],
+      [/&#?\w+;/, 'character code'],
+      [/\b(?:readme|licen[sc]e|changelog|homepage)\b/i, 'names a file or field that may hold addresses'],
+      [/\b[\w-]+\.(?:com|net|org|io|ai|tech|dev|app|md|sh|me|co|top|name|id|date|ad|guide)\b/i, 'reads as a domain'],
+    ];
+    const linkFields = ['homepage', 'url', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl'];
+    const strings = (v, key) => {
+      if (typeof v === 'string') return linkFields.includes(key) ? [] : [v];
+      if (Array.isArray(v)) return v.flatMap((x) => strings(x, key));
+      if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => strings(x, k));
+      return [];
+    };
+    for (const f of pluginFiles()) {
+      // The notice names its own kind; it holds no address.
+      const isNotice = path.basename(f) === 'LICENSE';
+      const text = /\.json$/i.test(f) ? strings(json(f)).join('\n') : read(f);
+      for (const [re, what] of blocked) {
+        if (isNotice && what.startsWith('names a file')) continue;
+        const hit = re.exec(text);
+        assert.ok(!hit, `${f}: ${what}: "${hit && hit[0]}"`);
+      }
+    }
   });
 
   test('skill frontmatter has only name and description', () => {

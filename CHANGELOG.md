@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.1] - 2026-12-12
+
+### Changed
+
+- `xns-storage` (the `plugin/` folder) is reworded for the Claude plugin directory's text check,
+  which refuses web addresses, command lines and some words in a plugin's text. Its README and
+  both skills now hold no web address and no command. They point to the connector guide through
+  the documentation link on the plugin's directory listing, which now leads to the connector
+  README.
+- In `plugin/` and the marketplace descriptions, the $12 plan's terms read "Unlimited egress, with
+  no fee for reading your data back". The terms themselves are unchanged.
+- The skills describe two connector tools by what they do. The steps and the tools are unchanged.
+- `plugin/LICENSE` is a short Apache-2.0 notice. The full text stays in `LICENSE` at the top of
+  the repository.
+
 ## [0.6.0] - 2026-12-11
 
 ### Changed
