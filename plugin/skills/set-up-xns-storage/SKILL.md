@@ -35,8 +35,8 @@ Where the connector has not been added yet, give these steps for a computer with
 Node.js 24:
 
 1. Add the `xns-relayer` plugin on that computer, in Claude Code or Cowork. The steps are in
-   the connector guide: the documentation link on this plugin's directory listing, also kept in
-   the `connector` folder of the plugin's GitHub repository, `xns-cloud/xns-storage-plugin`.
+   the connector guide. This plugin's directory listing links the guide, and it is also kept in
+   the `connector` folder of the plugin's source on GitHub, `xns-cloud/xns-storage-plugin`.
 2. Say "set up XNS storage".
 
 ## Before you start

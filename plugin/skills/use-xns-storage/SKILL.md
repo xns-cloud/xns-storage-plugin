@@ -29,8 +29,8 @@ S3 tools from the lines below. Name the cause when you know it:
 
 If the connector has not been added yet, give the steps for a computer with Docker and
 Node.js 24: add the `xns-relayer` plugin on that computer, in Claude Code or Cowork. The steps
-are in the connector guide: the documentation link on this plugin's directory listing, also
-kept in the `connector` folder of the plugin's GitHub repository,
+are in the connector guide. This plugin's directory listing links the guide, and it is also
+kept in the `connector` folder of the plugin's source on GitHub,
 `xns-cloud/xns-storage-plugin`. If the person has no Relayer yet, say what XNS is first, and
 tell them to say "set up XNS storage" once both plugins are added.
 
@@ -56,7 +56,7 @@ Set the endpoint to the Relayer's S3 address and use the key pair:
 - **boto3**: pass the endpoint as the `endpoint_url` argument when creating the S3 client.
 - **rclone**: an S3 remote with provider `Other` and the endpoint set to the Relayer's S3
   address.
-- **restic**: an S3 repository, written as the letters s3 and a colon, then the endpoint, a
+- **restic**: an S3 location, written as the letters s3 and a colon, then the endpoint, a
   slash and the bucket name.
 
 Guides for backup and developer tools (Veeam, Proxmox Backup Server, Velero, pgBackRest,

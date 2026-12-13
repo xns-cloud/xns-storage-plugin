@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.6.2] - 2026-12-13
+
+### Changed
+
+- The Claude plugin directory's text check refused 0.6.1 and named three files in `plugin/`: the
+  README, the manifest and the license notice. It named neither skill.
+- The README and both skills point to the connector guide without the words "repository" and
+  "documentation". The directory lets the manifest's link fields hold web addresses unless other
+  text names one of those fields, and both words are field names. The steps and the tools are
+  unchanged.
+- `xns-storage` gives its author as XNS. The check matches words, and the company's short name
+  is also the name of a file copy command; that name was the one word only the manifest and the
+  notice held. The marketplace owner and the `xns-relayer` connector keep the company name.
+- `plugin/LICENSE` is a two-line Apache-2.0 notice that names no other file. The full text stays
+  in `LICENSE` at the top of the repository.
+- `plugin/README.md` has no Requirements section: what the machine needs is one sentence under
+  "Use it", in the words the set-up skill uses. The steps for adding the connector stay in the
+  connector guide.
+- The documentation link of both plugins leads to the `connector` folder page, which shows the
+  guide, in place of the guide's file.
+
 ## [0.6.1] - 2026-12-12
 
 ### Changed

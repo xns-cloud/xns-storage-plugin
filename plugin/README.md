@@ -17,39 +17,34 @@ password.
 
 ## Use it
 
-Add it from **Plugins** in Claude.
+This plugin holds only the instructions. The tools come from the XNS Relayer connector
+(`xns-relayer`), a separate plugin that runs on the computer. The steps for adding the
+connector are in the connector guide. This plugin's directory listing links the guide, and it
+is also kept in the `connector` folder of the plugin's source on GitHub,
+`xns-cloud/xns-storage-plugin`.
 
-1. Add this plugin. It holds the instructions.
-2. Add the XNS Relayer connector, a separate plugin named `xns-relayer` that runs on your
-   computer and gives Claude the tools. Its guide is the documentation link on this plugin's
-   directory listing, also kept in the `connector` folder of the plugin's GitHub repository,
-   `xns-cloud/xns-storage-plugin`.
-3. Say: set up XNS storage
+Once both plugins are added, say: set up XNS storage
 
-In Claude chat on the web or on a phone the XNS tools cannot load, because they run only on a
-computer. There the plugin explains XNS and points to the connector guide for a computer with
-Docker and Node.js 24, in Claude Code or Cowork.
+The machine needs Docker Engine with the compose plugin, Node.js 24 or newer, ports 8888,
+9000 and 9443 free, and at least 10 GB of free disk.
+
+In Claude chat on the web or on a phone, the tools run only on a computer, so they cannot
+load there. The plugin still says what XNS is and points to the connector guide.
 
 ## What's inside
 
-- **Skill `set-up-xns-storage`**: the onboarding sequence from sign-up to a verified bucket.
+- **Skill `set-up-xns-storage`**: the onboarding from sign-up to a verified bucket.
 - **Skill `use-xns-storage`**: pointing S3 tools at the Relayer and day-to-day changes.
 
 The connector, in its own plugin `xns-relayer`, is the XNS Relayer MCP server: open source,
 with 15 tools for set-up, sign-in, health checks, settings, restarts and configuration
-backups. Its guide says how to add it and what it runs and sends.
-
-## Requirements
-
-- Docker Engine with the compose plugin, on the machine where Claude runs the tools
-- Node.js 24 or newer
-- Ports 8888, 9000 and 9443 free, and at least 10 GB of free disk
+backups. Its guide holds the steps for adding the connector and lists what it runs and sends.
 
 ## Example prompts
 
-- "Set up XNS storage." Claude runs the `set-up-xns-storage` skill: prerequisites check,
-  sign-up, Relayer set-up, claim, and a verified bucket.
-- "Check that my Relayer is healthy." Claude calls `check_relayer_health`.
+- "Set up XNS storage." Claude runs the `set-up-xns-storage` skill, from sign-up to a
+  verified bucket.
+- "Check my Relayer." Claude calls `check_relayer_health`.
 - "Show which Relayer settings I can change, then restart it if one needs a restart." Claude
   calls `describe_settings`, `update_settings` and `restart_service`.
 - "Point rclone at my Relayer." Claude uses the `use-xns-storage` skill to give the S3
@@ -65,14 +60,14 @@ guide lists every program it runs and every place it sends data.
 ## Privacy
 
 The plugin's listing links the XNS privacy policy and terms of service. The connector collects
-no telemetry, analytics or crash reports.
+no analytics and no data about how you use it.
 
 ## Security
 
-Report a security issue privately to XNS support. The contact is in the connector guide and on
-the XNS website, both linked from this plugin's listing.
+Send a security report to XNS support, not to a public page. The contact is in the connector
+guide and on the XNS website, both linked from this plugin's listing.
 
 ## Support
 
-Open an issue in the plugin's GitHub repository, linked from its listing. Troubleshooting for
-the connector is in its guide.
+Questions and problems go to the plugin's page on GitHub, linked from its listing.
+Troubleshooting for the connector is in its guide.

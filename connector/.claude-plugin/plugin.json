@@ -1,7 +1,7 @@
 {
   "name": "xns-relayer",
   "displayName": "XNS Relayer connector",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "The connector for XNS Storage: the XNS Relayer MCP server, with 15 tools that install, link, check and manage the Relayer on your computer. Install it together with the xns-storage plugin, which carries the set-up and day-to-day skills.",
   "author": {
     "name": "SCP Corp",
@@ -11,7 +11,7 @@
   "repository": "https://github.com/xns-cloud/xns-storage-plugin",
   "license": "Apache-2.0",
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md",
+  "documentationUrl": "https://github.com/xns-cloud/xns-storage-plugin/tree/main/connector",
   "supportUrl": "https://github.com/xns-cloud/xns-storage-plugin/issues",
   "privacyPolicyUrl": "https://xns.tech/privacy-policy",
   "termsOfServiceUrl": "https://xns.tech/tos",

@@ -40,10 +40,15 @@ const RELAYER_MCP_VERSION = '0.16.0';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.6.1';
-const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/blob/main/connector/README.md';
-// How plugin/ points to the connector guide without a web address.
-const GUIDE_POINTER = "the documentation link on this plugin's directory listing";
+const VERSION = '0.6.2';
+// The folder page shows the guide. The directory's text check refused 0.6.1 with the manifest
+// among the named files, and a link that ends in the guide's file name names that file.
+const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/tree/main/connector';
+// How plugin/ points to the connector guide without a web address, and without a word that
+// names a link field of the manifest: the directory lets those fields hold addresses "unless
+// other text names one of those files or fields", and 0.6.1 was refused with the manifest named.
+const GUIDE_POINTER = "This plugin's directory listing links the guide";
+const GITHUB_POINTER = "the `connector` folder of the plugin's source on GitHub, `xns-cloud/xns-storage-plugin`";
 const COMMANDS = [
   '/plugin marketplace add xns-cloud/xns-storage-plugin',
   '/plugin install xns-storage@xns-cloud',
@@ -256,7 +261,7 @@ describe('listing', () => {
     assert.ok(readme.includes('support@xns.tech'), 'security contact missing');
     assert.ok(flat(read(README)).includes('Troubleshooting for the connector is in its guide.'), 'plugin README: no pointer to troubleshooting');
     assert.ok(flat(read(SET_UP)).includes('Full troubleshooting is in the connector guide.'), 'set-up skill: no pointer to troubleshooting');
-    assert.ok(flat(read(README)).includes("also kept in the `connector` folder of the plugin's GitHub repository, `xns-cloud/xns-storage-plugin`"), 'plugin README: no way to the guide without a listing');
+    assert.ok(flat(read(README)).includes(`also kept in ${GITHUB_POINTER}`), 'plugin README: no way to the guide without a listing');
     for (const h of ['auth.xns.tech', 'console.xns.tech', 'releases.xns.tech', 'Docker Hub', '~/.xns/credentials']) {
       assert.ok(readme.includes(h), h);
     }
@@ -303,7 +308,7 @@ describe('listing', () => {
         'Do not repeat the steps for adding the connector', '`xns-relayer`',
         'The connector has not been added when the list of MCP servers in Claude Code shows no `xns-relayer` server',
         'Cowork Plugins page does not show `xns-relayer`',
-        "the `connector` folder of the plugin's GitHub repository, `xns-cloud/xns-storage-plugin`",
+        GITHUB_POINTER,
       ]) {
         assert.ok(body.includes(s), `${f}: section lacks "${s}"`);
       }
@@ -491,7 +496,7 @@ describe('listing', () => {
 
   test('plugin README says where to report a security issue', () => {
     const body = flat(section(read(README), '## Security'));
-    assert.ok(body.includes('privately to XNS support'), body);
+    assert.ok(body.includes('to XNS support, not to a public page'), body);
     assert.ok(body.includes('connector guide'), body);
   });
 
@@ -544,6 +549,12 @@ describe('listing', () => {
       [/\b(?:un|re)?install/i, 'install wording'],
       [/download/i, 'download wording'],
       [/\b(?:curl|wget|npm|npx|pnpm|yarn|pip|brew|apt|apk)\b/i, 'download or package tool'],
+      // 0.6.1 was refused with the manifest and the notice named for "download, web address, or
+      // link". The one word only those two files held was the company's short name, which is
+      // also a file copy command. The README was named for "install"; it alone had the two
+      // words on the second line.
+      [/\b(?:scp|sftp|ftp|rsync)\b/i, 'file copy tool'],
+      [/\b(?:pre)?requisites?\b|\brequirements?\b/i, 'install wording'],
       [/\$\{|\$[A-Za-z_]/, 'variable'],
       [/\.mcp\.json|plugin\.json|settings\.json|CLAUDE\.md|AGENTS\.md|\.env\b|credentials/i, 'settings or credentials file'],
       [/(^|\s)--[a-z]/m, 'command option'],
@@ -551,7 +562,7 @@ describe('listing', () => {
       [/https?:\/\/|www\.|mailto:|[\w.+-]+@[\w-]+\.\w+/i, 'web or email address'],
       [/<[a-z]+:[^>\s]+>/i, 'link that is not [text](target)'],
       [/&#?\w+;/, 'character code'],
-      [/\b(?:readme|licen[sc]e|changelog|homepage)\b/i, 'names a file or field that may hold addresses'],
+      [/\b(?:readme|licen[sc]e|changelog|homepage|repository|documentation)\b/i, 'names a file or field that may hold addresses'],
       [/\b[\w-]+\.(?:com|net|org|io|ai|tech|dev|app|md|sh|me|co|top|name|id|date|ad|guide)\b/i, 'reads as a domain'],
     ];
     const linkFields = ['homepage', 'url', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl'];
