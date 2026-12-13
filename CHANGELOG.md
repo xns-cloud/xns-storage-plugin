@@ -13,8 +13,9 @@
 - `xns-storage` gives its author as XNS. The check matches words, and the company's short name
   is also the name of a file copy command; that name was the one word only the manifest and the
   notice held. The marketplace owner and the `xns-relayer` connector keep the company name.
-- `plugin/LICENSE` is a two-line Apache-2.0 notice that names no other file. The full text stays
-  in `LICENSE` at the top of the repository.
+- `plugin/LICENSE` is a short Apache-2.0 notice that names no other file and gives the copyright
+  holder as "The XNS Storage Authors", for the same reason as the author name. The full text, with
+  SCP Corp as the holder, stays in `LICENSE` at the top of the repository.
 - `plugin/README.md` has no Requirements section: what the machine needs is one sentence under
   "Use it", in the words the set-up skill uses. The steps for adding the connector stay in the
   connector guide.
