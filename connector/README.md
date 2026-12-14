@@ -5,8 +5,12 @@ The connector for [XNS](https://xns.tech) Storage. It runs the XNS Relayer MCP s
 source, [source code](https://github.com/xns-cloud/relayer-mcp)) on your computer: 15 tools for
 install, sign-in, health checks, settings, restarts and configuration backups of the Relayer.
 
-The skills that tell Claude how to use these tools are in the `xns-storage` plugin
-([`plugin/`](../plugin)). Install both.
+It brings two skills that tell Claude how to use the tools: `run-xns-set-up` runs the set-up,
+and `run-xns-relayer-changes` changes a running Relayer (settings, restarts, configuration
+backups, keys for the XNS command line).
+
+The `xns-storage` plugin ([`plugin/`](../plugin)) explains XNS Storage and its plans and guides
+a set-up by hand. It works with or without this connector. Install both.
 
 ## Install
 
@@ -68,7 +72,7 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
   profile. A profile that holds a secret key is never
   replaced: the new keys go in `default` only when it is absent or holds no secret key, and
   otherwise in a new profile (`xns-cli`, then `xns-cli-2`). A file that is not an XNS credentials
-  file is left as it is. The `xns-storage` skills offer it as an optional step once the claim is
+  file is left as it is. The `run-xns-set-up` skill offers it as an optional step once the claim is
   complete.
 - **Does not** collect telemetry, analytics or crash reports. The default compose download asks
   for `docker-compose.yml?src=mcp`: `src=mcp` is a fixed source tag, the same for every user

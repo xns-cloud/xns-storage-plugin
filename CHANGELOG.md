@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.7.0] - 2026-12-13
+
+`xns-storage` (the `plugin/` folder) is rewritten against the Claude plugin directory's
+published policy and checks as a whole, not against one refusal. The skills that drive the
+connector's tools move to the `xns-relayer` connector.
+
+### Changed
+
+- **`xns-storage` explains and guides, and names no tool.** Its two skills explain XNS Storage
+  and its plans, walk the user through each set-up stage from the set-up guide on the XNS
+  website, give the endpoint settings for S3 tools and say where settings, restarts and
+  configuration backups are in the Relayer dashboard. Nothing in it depends on the connector.
+- **`xns-relayer` brings its own skills.** `run-xns-set-up` runs the set-up with the tools and
+  `run-xns-relayer-changes` changes a running Relayer. They hold the tool steps that were in the
+  `xns-storage` skills, unchanged in substance. With both plugins added, Claude runs the set-up
+  as before.
+- **`xns-storage` no longer sends people to the connector.** Each skill names it once, as an
+  option, when the user asks whether Claude can do the work for them, and never adds it. The
+  parts about the list of MCP servers, Node.js and adding the connector are gone from `plugin/`;
+  they stay in the connector guide.
+- **Narrow skill descriptions.** `set-up-xns-storage` loads when the user asks about XNS Storage,
+  its plans or its set-up, not for any request about cloud storage or backups.
+- **Prices in one place, with every term.** The manifest description and the skill descriptions
+  carry no price. The README and the set-up skills each have a Plans section with both plans
+  and all their terms, and say that the pricing page on the XNS website holds the current terms.
+- **Amounts are written with USD in every skill and in `plugin/`.** A dollar sign and a digit in
+  a skill can be read as an argument placeholder, which would drop the price from the text
+  Claude reads.
+- **The listing promises only what the plugin does.** The description, the README and the five
+  example prompts describe guidance. No example needs a tool.
+- **Rules for Claude are stated in the set-up skills**: answer the question asked, begin the
+  set-up only when asked, never choose a plan, never ask for a password, a card number or a
+  sign-in secret, and wait for the user to agree before anything is started, stopped or replaced
+  on their machine.
+- The list of tool guides in `use-xns-storage` names only guides that are on the XNS website.
+- The advice to add the user to the Docker group is gone; the tool's own error is passed on.
+- The documentation link of `xns-storage` leads to the set-up guide on the XNS website.
+
+### Removed
+
+- `plugin/LICENSE`. The manifest names the license, and the full text stays in `LICENSE` at the
+  top of the repository, which the directory counts for a plugin in a folder.
+
 ## [0.6.2] - 2026-12-13
 
 ### Changed

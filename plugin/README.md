@@ -1,73 +1,83 @@
-# XNS Storage plugin for Claude
+# XNS Storage
 
-S3-compatible cloud object storage from XNS: $6 or $12 per TB a month, set up by your AI assistant. The $6 plan: $6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee. The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee for reading your data back. No request fees. 30-day minimum retention, no early-delete fee. Egress is unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it. Choose the $6 plan for backups, archives and trying XNS out. Choose the $12 plan for data you read often, such as AI agents and RAG. A small gateway, the Relayer, runs in Docker on your own machine, which gives you control, privacy and a say in where your data lives; it speaks S3 locally and spreads your data across a network of independent storage hosts. Use it as cloud storage for backups and developer tools.
+XNS Storage is S3-compatible cloud object storage. A small gateway, the Relayer, runs in Docker
+on your own machine, which gives you control, privacy and a say in where your data lives; it
+speaks S3 locally and spreads your data across a network of independent storage hosts. Any tool
+that speaks S3 works with it, and you choose the storage hosts by region or durability. This
+plugin teaches Claude how XNS Storage works, so you can ask which plan fits, be walked through
+set-up, and get the settings that point your backup and developer tools at your storage.
 
 ## What it does
 
-- **Sets up storage from a conversation**: Claude checks your machine, helps you create an XNS
-  account, sets up the Relayer, links it to your account and confirms that storage works.
-- **Lets you choose where your data lives**: pick storage hosts by region or durability.
+- **Explains XNS Storage and its plans**: one plan with a free tier and one with unlimited
+  egress, what each costs, and which one fits backups, archives or data you read often.
+- **Walks you through set-up**: creating your account, starting the Relayer, linking it to
+  your account, choosing storage hosts by region or durability, and checking that a first
+  bucket works.
 - **Points your tools at it**: the S3 endpoint and settings for the AWS CLI, boto3, rclone,
-  restic and backup software.
-- **Runs it day to day**: health checks, settings, restarts and configuration backups.
-
-Your part is four browser steps: sign up, click one email link, confirm one claim (adding a
-card if the page asks for one) and sign in to the Relayer dashboard. Claude never sees your
-password.
+  restic and backup software, with a key type made for immutable backups.
+- **Helps day to day**: settings, restarts, configuration backups, and what to check when
+  something stops working.
 
 ## Use it
 
-This plugin holds only the instructions. The tools come from the XNS Relayer connector
-(`xns-relayer`), a separate plugin that runs on the computer. The steps for adding the
-connector are in the connector guide. This plugin's directory listing links the guide, and it
-is also kept in the `connector` folder of the plugin's source on GitHub,
-`xns-cloud/xns-storage-plugin`.
+Add the plugin from **Plugins** in Claude, then ask in your own words. The set-up guide on the
+XNS website has the exact steps for each stage. Claude explains each one and helps when one
+goes wrong.
 
-Once both plugins are added, say: set up XNS storage
-
-The machine needs Docker Engine with the compose plugin, Node.js 24 or newer, ports 8888,
-9000 and 9443 free, and at least 10 GB of free disk.
-
-In Claude chat on the web or on a phone, the tools run only on a computer, so they cannot
-load there. The plugin still says what XNS is and points to the connector guide.
-
-## What's inside
-
-- **Skill `set-up-xns-storage`**: the onboarding from sign-up to a verified bucket.
-- **Skill `use-xns-storage`**: pointing S3 tools at the Relayer and day-to-day changes.
-
-The connector, in its own plugin `xns-relayer`, is the XNS Relayer MCP server: open source,
-with 15 tools for set-up, sign-in, health checks, settings, restarts and configuration
-backups. Its guide holds the steps for adding the connector and lists what it runs and sends.
+You stay in charge of your account. You create it, choose the plan and add any payment method
+yourself, in your browser, on the XNS website. Claude never sees your password or your card.
 
 ## Example prompts
 
-- "Set up XNS storage." Claude runs the `set-up-xns-storage` skill, from sign-up to a
-  verified bucket.
-- "Check my Relayer." Claude calls `check_relayer_health`.
-- "Show which Relayer settings I can change, then restart it if one needs a restart." Claude
-  calls `describe_settings`, `update_settings` and `restart_service`.
-- "Point rclone at my Relayer." Claude uses the `use-xns-storage` skill to give the S3
-  endpoint and remote settings.
-- "List my Relayer configuration backups." Claude calls `manage_backups`.
+- "What is XNS Storage, and which plan fits nightly backups of about 2 TB?"
+- "Walk me through setting up XNS Storage on this machine."
+- "Point rclone at my XNS Relayer."
+- "Show me how to reach my XNS Relayer's S3 endpoint from boto3."
+- "My S3 tool cannot reach my XNS Relayer. What should I check?"
+
+## Plans
+
+- The USD 6 plan: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new
+  accounts. 30-day minimum retention, no early-delete fee.
+- The USD 12 plan: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee
+  for reading your data back. No request fees. 30-day minimum retention, no early-delete fee.
+  Egress is unlimited for ordinary use. If one account's traffic ever puts service to other
+  customers at risk, we'll contact you and may limit it.
+
+Choose the USD 6 plan for backups, archives and trying XNS out. Choose the USD 12 plan for
+data you read often, such as AI agents and RAG. The pricing page on the XNS website holds the
+current terms.
+
+## What's inside
+
+- **Skill `set-up-xns-storage`**: what XNS Storage is, the plans, and the set-up from account
+  to a first working bucket.
+- **Skill `use-xns-storage`**: pointing S3 tools at the Relayer, and day-to-day changes.
 
 ## What this plugin runs and sends
 
-Nothing. This plugin is two skills: text that tells Claude how to set up and use XNS storage.
-It runs no program, starts no server and sends nothing. The connector does that work, and its
-guide lists every program it runs and every place it sends data.
+Nothing. This plugin is two skills: text that tells Claude how XNS Storage is set up and used.
+It runs no program, starts no server and sends nothing.
+
+## Optional connector
+
+XNS also publishes an open source connector for Claude Code and Cowork, named `xns-relayer`.
+With it, Claude can run the set-up and the day-to-day changes on your computer for you. The
+connector is separate from this plugin, and the plugin works without it. The XNS website
+describes the connector, and its own guide lists what it runs and sends.
 
 ## Privacy
 
-The plugin's listing links the XNS privacy policy and terms of service. The connector collects
-no analytics and no data about how you use it.
+This plugin collects nothing. The XNS privacy policy and terms of service, linked from the
+plugin's listing, cover your XNS account and the storage service.
 
 ## Security
 
-Send a security report to XNS support, not to a public page. The contact is in the connector
-guide and on the XNS website, both linked from this plugin's listing.
+Send a security report to XNS support through the XNS website, not to a public page.
 
 ## Support
 
-Questions and problems go to the plugin's page on GitHub, linked from its listing.
-Troubleshooting for the connector is in its guide.
+Questions about the plugin go to its page on GitHub. Questions about your account or your
+Relayer go to XNS support on the XNS website. The Relayer manual there has a troubleshooting
+page.

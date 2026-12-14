@@ -1,51 +1,24 @@
 ---
 name: use-xns-storage
-description: Use when the user already has an XNS Relayer running and wants to point tools at it (AWS CLI, rclone, restic, boto3, backup software), change its settings, restart it, or back up and restore its configuration.
+description: Point S3 tools at a running XNS Relayer and look after it day to day. Use when the user has an XNS Relayer and asks for its S3 endpoint or keys, wants the AWS CLI, boto3, rclone, restic or backup software to use it, asks to change its settings, restart it, or back up or restore its configuration, or reports that an S3 tool cannot reach it.
 ---
 
-# Use XNS storage
+# Use XNS Storage
 
 A running Relayer serves S3 over plain HTTP on port 9000 of the machine it runs on (HTTPS on
 port 9443 when the owner has set up a certificate) and its dashboard on port 8888. Written
 out, the S3 endpoint is the scheme, then the machine's name or address, then a colon and the
 port. Any tool that speaks S3 works with it once it has the endpoint and a key pair.
 
-## If the XNS tools are not loaded
-
-If the XNS tools are not available in this conversation, call no tool and skip every step that
-names a tool (keys, settings, restarts and backups). Still give the endpoint settings for
-S3 tools from the lines below. Name the cause when you know it:
-
-- The tools come from the XNS Relayer connector (`xns-relayer`), a separate plugin that runs on
-  the computer. This plugin holds only these instructions. The connector has not been added when
-  the list of MCP servers in Claude Code shows no `xns-relayer` server, or when the Cowork
-  Plugins page does not show `xns-relayer`: point to the connector guide, as described below.
-- In Claude Code with the connector added (the list of MCP servers shows `xns-relayer`), its
-  MCP server failed to start: the same list says why. Check that Node.js is version 24 or
-  newer. Do not repeat the steps for adding the connector.
-- If Node.js is missing, the user sets up Node.js 24 first, then restarts Claude Code.
-- In Claude chat on the web or on a phone, the tools run only on a computer, so they cannot
-  load here.
-
-If the connector has not been added yet, give the steps for a computer with Docker and
-Node.js 24: add the `xns-relayer` plugin on that computer, in Claude Code or Cowork. The steps
-are in the connector guide. This plugin's directory listing links the guide, and it is also
-kept in the `connector` folder of the plugin's source on GitHub,
-`xns-cloud/xns-storage-plugin`. If the person has no Relayer yet, say what XNS is first, and
-tell them to say "set up XNS storage" once both plugins are added.
+If the user has no Relayer yet, say so and offer the set-up instead. Do not begin it unless
+they ask.
 
 ## Keys
 
-- The user creates S3 keys in the dashboard, including a **Backup** key type made for immutable
-  backups. Use that key pair in other S3 tools.
-- Optional, for the XNS command line: once `check_claim_status` reaches STATE_3, the
-  connector's command-line keys tool (its name starts with `setup_cli`) makes an S3 key pair
-  with the server's own sign-in and adds it to the XNS keys file in the user's home folder. It
-  takes nothing pasted by the user. Profiles that hold keys are kept: when
-  `default` already holds keys, the new ones go in a new profile. Give the user the `xns` command
-  from the reply. Never ask the user to
-  paste a sign-in secret of any kind.
-- Never print a secret key back into the conversation unless the user asks for it.
+- The user creates S3 keys in the dashboard, including a **Backup** key type made for
+  immutable backups. Use that key pair in other S3 tools.
+- The user puts the key pair into their own tools. Never ask the user to paste a password or
+  a key into the conversation, and never repeat a key back unless the user asks for it.
 
 ## Pointing common tools at it
 
@@ -59,16 +32,30 @@ Set the endpoint to the Relayer's S3 address and use the key pair:
 - **restic**: an S3 location, written as the letters s3 and a colon, then the endpoint, a
   slash and the bucket name.
 
-Guides for backup and developer tools (Veeam, Proxmox Backup Server, Velero, pgBackRest,
-restic, Terraform and more) are on the XNS website, linked from this plugin's directory
-listing.
+Guides for more backup and developer tools, such as Velero, pgBackRest, Duplicati, Nextcloud
+and Terraform, are on the XNS website.
 
 ## Day-to-day changes
 
-- Settings: `describe_settings` lists what can be changed, with current values and guidance.
-  Apply changes with `update_settings`. If the result says `require_restart`, run
-  `restart_service`, then `check_relayer_health`.
-- Restarts interrupt traffic. Tell the user before running `restart_service`.
-- Configuration backups: `manage_backups` lists, starts, restores and deletes them. A restore
-  overwrites the current configuration, so confirm with the user first and say which parts
-  (`db`, `conf`, `hostio`, `samba`) will be restored.
+Settings, restarts and configuration backups are on the Configuration page of the Relayer
+dashboard. Tell the user where to look there and what each change does:
+
+- A restart interrupts traffic for a short time.
+- Some setting changes take effect only after a restart.
+- A configuration backup can be made, restored or deleted there. A restore overwrites the
+  current configuration, so the user should make a fresh backup first.
+
+This skill explains and guides. It runs nothing on the user's machine. XNS also publishes an
+open source connector for Claude Code and Cowork, named `xns-relayer`, that lets Claude make
+these changes. It is separate from this plugin and brings its own instructions. Mention it
+once, as an option, if the user asks whether Claude can make the changes for them. Never add
+it yourself.
+
+## When something does not work
+
+- An S3 tool cannot connect: check that the Relayer is running, that the claim and the
+  dashboard sign-in are both done (S3 starts only after them), and that the tool uses port
+  9000 with plain HTTP, or port 9443 with HTTPS.
+- An S3 tool is refused: check that the key pair is the one from the dashboard and that the
+  bucket exists.
+- The Relayer manual on the XNS website has a troubleshooting page.

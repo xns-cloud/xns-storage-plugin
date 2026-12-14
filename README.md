@@ -13,10 +13,12 @@ See [xns.tech/pricing](https://xns.tech/pricing) for pricing and
 
 It holds two plugins:
 
-- [`plugin/`](./plugin): `xns-storage`, the set-up and day-to-day skills. Full documentation in
+- [`plugin/`](./plugin): `xns-storage`, two skills that explain XNS Storage and its plans and
+  guide the set-up and day-to-day use. It runs nothing. Full documentation in
   [plugin/README.md](./plugin/README.md).
 - [`connector/`](./connector): `xns-relayer`, the XNS Relayer MCP server that runs on your
-  computer and gives Claude the tools. Details in [connector/README.md](./connector/README.md).
+  computer and gives Claude the tools, with the skills that drive them. Details in
+  [connector/README.md](./connector/README.md).
 
 ## Install
 
