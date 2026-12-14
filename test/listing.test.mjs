@@ -198,8 +198,11 @@ describe('listing', () => {
     assert.ok(skillPlans.includes('The pricing page on the XNS website holds the current terms.'));
     // A Relayer started on other ports: the skill gives those ports, not the defaults.
     const run = flat(read(C_SET_UP));
-    assert.ok(run.includes('on port 8888 unless stage 3 set another `ui_port`'), 'dashboard sign-in stage gives 8888 even when another port was set');
-    assert.ok(run.includes('If stage 3 set another `ui_port` or `s3_port`, give those ports instead.'), 'closing summary gives the default ports even when others were set');
+    // That covers a Relayer kept as it is: no tool reports its ports, so the skill asks the user.
+    assert.ok(run.includes('For a Relayer kept as it is, ask the user which ports its dashboard and S3 endpoint use if they are not 8888 and 9000'), 'ports of a kept Relayer are never asked for');
+    assert.ok(run.includes('`check_relayer_health` until the dashboard answers, with `ui_port` and `s3_port` when the Relayer does not use 8888 and 9000'), 'health check always probes the default ports');
+    assert.ok(run.includes('on port 8888 unless the Relayer uses another dashboard port'), 'dashboard sign-in stage gives 8888 even when another port is in use');
+    assert.ok(run.includes('If the Relayer uses other ports, set in stage 3 or given by the user for a Relayer kept as it is, give those ports instead.'), 'closing summary gives the default ports even when others are in use');
     const runPlans = flat(section(read(C_SET_UP), '## Plans'));
     for (const s of [SKILL_SIX, SKILL_TWELVE, 'The pricing page on the XNS website holds the current terms.']) assert.ok(runPlans.includes(s), `connector set-up skill Plans lacks: ${s}`);
     assert.ok(plans.includes('The pricing page on the XNS website holds the current terms.'));
