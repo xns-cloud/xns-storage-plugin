@@ -12,8 +12,8 @@ set-up, and get the settings that point your backup and developer tools at your 
 - **Explains XNS Storage and its plans**: one plan with a free tier and one with unlimited
   egress, what each costs, and which one fits backups, archives or data you read often.
 - **Walks you through set-up**: creating your account, starting the Relayer, linking it to
-  your account, choosing storage hosts by region or durability, and checking that a first
-  bucket works.
+  your account, checking that a first bucket works, and then choosing storage hosts by region
+  or durability.
 - **Points your tools at it**: the S3 endpoint and settings for the AWS CLI, boto3, rclone,
   restic and backup software, with a key type made for immutable backups.
 - **Helps day to day**: settings, restarts, configuration backups, and what to check when

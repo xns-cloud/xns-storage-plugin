@@ -1,6 +1,6 @@
 ---
 name: set-up-xns-storage
-description: Guide someone through getting started with XNS Storage, the S3-compatible cloud object storage service from XNS. Covers what XNS Storage is, which XNS plan fits, creating the account, starting the Relayer gateway on the user's own machine, linking it to the account, choosing where the data lives and checking that storage works. Use when the user asks what XNS Storage is, which XNS plan to pick, whether XNS fits backups, archives or storage for AI agents, or asks to set up XNS Storage or an XNS Relayer.
+description: Guide someone through getting started with XNS Storage, the S3-compatible cloud object storage service from XNS. Covers what XNS Storage is, which XNS plan fits, creating the account, starting the Relayer gateway on the user's own machine, linking it to the account, checking that storage works and then choosing where the data lives. Use when the user asks what XNS Storage is, which XNS plan to pick, whether XNS fits backups, archives or storage for AI agents, or asks to set up XNS Storage or an XNS Relayer.
 ---
 
 # Set up XNS Storage
@@ -72,8 +72,11 @@ region or durability, are in the dashboard.
 - Take the stages one at a time. The exact steps for each stage are in the set-up guide on
   the XNS website. Have the user follow the guide and tell you what they see.
 - Do not make up a compose file or Relayer settings. The released ones come with the guide.
-- If the machine already runs a Relayer, ask whether the user wants to keep using it. The
-  guide's last-resort step for starting completely fresh deletes the Relayer's database,
+- If the machine already runs a Relayer, ask whether the user wants to keep using it. Two
+  paths in the guide keep the data: its update step replaces the compose file and leaves the
+  settings and the data untouched, and a Relayer the user already owns is reconnected with
+  "I already have an account" at the claim stage. The guide's last-resort step for starting
+  completely fresh deletes the Relayer's database,
   configuration, claim and stored objects. Never suggest that step on your own, and say what
   it deletes if the user asks for it.
 - The plan choice does not change an account the user already has. Adding a card to a free

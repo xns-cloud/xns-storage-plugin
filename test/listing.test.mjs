@@ -351,6 +351,15 @@ describe('listing', () => {
     // Starting fresh deletes data: the skill never offers it on its own.
     assert.ok(guide.includes('deletes the Relayer\'s database, configuration, claim and stored objects. Never suggest that step on your own'), 'no data-loss guard');
     assert.ok(!flat(setUp).includes('leaves the data directory in place'), 'promises the data stays without saying how');
+    // A user who does not keep the Relayer as it is gets the two paths of the guide that keep the data.
+    for (const t of ['its update step replaces the compose file and leaves the settings and the data untouched', '"I already have an account" at the claim stage']) {
+      assert.ok(guide.includes(t), `guide section lacks the data-keeping path "${t}"`);
+    }
+    // The description and the README give the stages in the skill's order: host choice comes after the storage check.
+    const d = /^description:\s*(.+)$/m.exec(setUp)[1];
+    assert.ok(d.indexOf('checking that storage works') >= 0 && d.indexOf('checking that storage works') < d.indexOf('choosing where the data lives'), 'description puts the host choice before the storage check');
+    const walk = flat(section(read(README), '## What it does'));
+    assert.ok(walk.indexOf('checking that a first bucket works') >= 0 && walk.indexOf('checking that a first bucket works') < walk.indexOf('choosing storage hosts by region or durability'), 'README puts the host choice before the storage check');
     assert.ok(flat(read(USE)).includes('Configuration page of the Relayer dashboard'), `${USE}: does not say where the changes are made`);
     // Each connector skill is gated on the tools being there and the user asking.
     for (const f of C_SKILLS) {
