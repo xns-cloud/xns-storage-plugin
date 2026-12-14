@@ -70,8 +70,8 @@ Run the stages in this order. Read every line of each result.
    free tier account moves it to the free tier that can bill for use past the free amount, not
    to the USD 12 plan: tell the user so before they add one.
 5. **Sign in to the dashboard**: have the user sign in with the same account. The dashboard
-   is on port 8888 of the machine that runs the Relayer, over plain HTTP. S3 starts only after
-   the claim and this sign-in.
+   is on the machine that runs the Relayer, over plain HTTP, on port 8888 unless stage 3 set
+   another `ui_port`. S3 starts only after the claim and this sign-in.
 6. **Choose where the data lives**: `get_host_tags`, then `configure_vpd`. Use
    `dry_run: true` first and show how many hosts match before the user decides.
 7. **Check that storage works**: `verify_storage`.
@@ -83,6 +83,7 @@ Run the stages in this order. Read every line of each result.
 
 When stage 7 has passed, tell the user where things are, on the machine that runs the
 Relayer: the dashboard on port 8888 and the S3 endpoint on port 9000, both over plain HTTP.
+If stage 3 set another `ui_port` or `s3_port`, give those ports instead.
 
 ## When something fails
 

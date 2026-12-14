@@ -196,6 +196,10 @@ describe('listing', () => {
     const skillPlans = flat(section(read(SET_UP), '## Plans'));
     for (const s of [SKILL_SIX, SKILL_TWELVE]) assert.ok(skillPlans.includes(s), `set-up skill Plans lacks: ${s}`);
     assert.ok(skillPlans.includes('The pricing page on the XNS website holds the current terms.'));
+    // A Relayer started on other ports: the skill gives those ports, not the defaults.
+    const run = flat(read(C_SET_UP));
+    assert.ok(run.includes('on port 8888 unless stage 3 set another `ui_port`'), 'dashboard sign-in stage gives 8888 even when another port was set');
+    assert.ok(run.includes('If stage 3 set another `ui_port` or `s3_port`, give those ports instead.'), 'closing summary gives the default ports even when others were set');
     const runPlans = flat(section(read(C_SET_UP), '## Plans'));
     for (const s of [SKILL_SIX, SKILL_TWELVE, 'The pricing page on the XNS website holds the current terms.']) assert.ok(runPlans.includes(s), `connector set-up skill Plans lacks: ${s}`);
     assert.ok(plans.includes('The pricing page on the XNS website holds the current terms.'));
@@ -486,7 +490,7 @@ describe('listing', () => {
       assert.ok(flat(read(f)).includes(guard), `${f}: no sign-in guard`);
     }
     // The listing's text avoids the words the directory ties to credentials on the user's machine.
-    for (const f of [README, ...SKILLS]) assert.ok(!/\bsecrets?\b|\btokens?\b|\bcredentials?\b/i.test(read(f)), `${f}: credential word`);
+    for (const f of [README, ...SKILLS]) assert.ok(!/\bsecrets?\b|\btokens?\b|\bcredentials?\b/i.test(read(f)), `${f}: holds a word the directory's text rule reports as "May use a credential from the user's machine"`);
     for (const f of C_SKILLS) {
       const text = flat(read(f));
       // The command line keys tool signs in on its own, so no sentence may say it needs the user's token.
