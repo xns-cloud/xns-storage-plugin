@@ -1,6 +1,6 @@
 ---
 name: run-xns-relayer-changes
-description: Change a running XNS Relayer with the XNS Relayer tools. Use when the XNS Relayer tools are in the conversation and the user asks Claude to change a Relayer setting, restart the Relayer, back up or restore its configuration, or make S3 keys for the XNS command line.
+description: Change a running XNS Relayer with the XNS Relayer tools. Use when the XNS Relayer tools are in the conversation and the user asks Claude to change a Relayer setting, restart the Relayer, back up or restore its configuration, or make S3 keys for the XNS command line. With the tools present, this skill takes the place of guidance from the xns-storage plugin for these changes.
 ---
 
 # Change a running XNS Relayer
@@ -25,5 +25,4 @@ Configuration page of the Relayer dashboard. Make a change only when the user as
 Never ask the user to paste a sign-in secret of any kind, and never print a secret key back
 into the conversation unless the user asks for it.
 
-Tool errors name the cause. Tell the user what the error says. The Relayer manual on the XNS
-website has a troubleshooting page.
+Tool errors name the cause. Tell the user what the error says. The XNS website has a troubleshooting page.

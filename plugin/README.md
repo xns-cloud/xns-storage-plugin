@@ -79,5 +79,4 @@ Send a security report to XNS support through the XNS website, not to a public p
 ## Support
 
 Questions about the plugin go to its page on GitHub. Questions about your account or your
-Relayer go to XNS support on the XNS website. The Relayer manual there has a troubleshooting
-page.
+Relayer go to XNS support on the XNS website. The XNS website also has a troubleshooting page.

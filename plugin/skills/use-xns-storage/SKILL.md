@@ -58,4 +58,4 @@ it yourself.
   9000 with plain HTTP, or port 9443 with HTTPS.
 - An S3 tool is refused: check that the key pair is the one from the dashboard and that the
   bucket exists.
-- The Relayer manual on the XNS website has a troubleshooting page.
+- The XNS website has a troubleshooting page.

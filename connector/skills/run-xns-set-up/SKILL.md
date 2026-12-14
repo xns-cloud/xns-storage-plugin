@@ -1,6 +1,6 @@
 ---
 name: run-xns-set-up
-description: Run the XNS Storage set-up with the XNS Relayer tools, from checking the machine to a first working bucket. Use when the XNS Relayer tools are in the conversation and the user asks Claude to set up XNS Storage or an XNS Relayer, or to run one of the set-up stages for them.
+description: Run the XNS Storage set-up with the XNS Relayer tools, from checking the machine to a first working bucket. Use when the XNS Relayer tools are in the conversation and the user asks Claude to set up XNS Storage or an XNS Relayer, or to run one of the set-up stages for them. With the tools present, this skill takes the place of step-by-step guidance from the xns-storage plugin.
 ---
 
 # Run the XNS Storage set-up
@@ -12,7 +12,8 @@ or durability. This skill runs the set-up with the tools of the `xns-relayer` co
 
 ## Rules
 
-- Begin the set-up only when the user asks for it.
+- Answer what the user asked. A question about XNS or its plans gets an answer, not a set-up.
+  Begin the set-up only when the user asks for it.
 - The user does four things in their own browser: creates the account, clicks one email link,
   confirms one claim and signs in to the Relayer dashboard. Never ask the user for a password,
   a card number or a sign-in secret of any kind, and never type one for them.
@@ -88,5 +89,4 @@ Relayer: the dashboard on port 8888 and the S3 endpoint on port 9000, both over 
 Tool errors name the cause. Tell the user what the error says. The usual ones are a port
 already in use (the Relayer set-up tool accepts `ui_port` and `s3_port`), Docker not running,
 and a user account that is not allowed to use Docker. Ports held by an existing `xns-relayer`
-container are not a conflict: go to the question in stage 3. The Relayer manual on the XNS
-website has a troubleshooting page.
+container are not a conflict: go to the question in stage 3. The XNS website has a troubleshooting page.

@@ -14,8 +14,9 @@ connector's tools move to the `xns-relayer` connector.
   configuration backups are in the Relayer dashboard. Nothing in it depends on the connector.
 - **`xns-relayer` brings its own skills.** `run-xns-set-up` runs the set-up with the tools and
   `run-xns-relayer-changes` changes a running Relayer. They hold the tool steps that were in the
-  `xns-storage` skills, unchanged in substance. With both plugins added, Claude runs the set-up
-  as before.
+  `xns-storage` skills, unchanged in substance. Each says in its description that it takes the
+  place of the `xns-storage` guidance when the tools are present, so with both plugins added
+  Claude runs the set-up with the tools as before.
 - **`xns-storage` no longer sends people to the connector.** Each skill names it once, as an
   option, when the user asks whether Claude can do the work for them, and never adds it. The
   parts about the list of MCP servers, Node.js and adding the connector are gone from `plugin/`;
@@ -30,10 +31,15 @@ connector's tools move to the `xns-relayer` connector.
   Claude reads.
 - **The listing promises only what the plugin does.** The description, the README and the five
   example prompts describe guidance. No example needs a tool.
-- **Rules for Claude are stated in the set-up skills**: answer the question asked, begin the
-  set-up only when asked, never choose a plan, never ask for a password, a card number or a
-  sign-in secret, and wait for the user to agree before anything is started, stopped or replaced
-  on their machine.
+- **Rules for Claude are stated in both set-up skills**: answer the question asked, begin the
+  set-up only when asked, never choose a plan, never ask for a password or a card number, and
+  wait for the user to agree before anything is started, stopped or replaced on their machine.
+- **The `set-up-xns-storage` stages are the six steps of the set-up guide on the XNS website**,
+  in the guide's order: the claim starts in the Relayer dashboard, and S3 keys are made before
+  the storage check. Choosing storage hosts is described as a dashboard setting for after
+  set-up.
+- The marketplace has its own description, which covers both plugins. The connector's
+  description says that it brings its own skills.
 - The list of tool guides in `use-xns-storage` names only guides that are on the XNS website.
 - The advice to add the user to the Docker group is gone; the tool's own error is passed on.
 - The documentation link of `xns-storage` leads to the set-up guide on the XNS website.

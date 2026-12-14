@@ -41,37 +41,41 @@ terms from that page, the page is right.
 
 ## The stages
 
-Set-up has eight stages. The user runs each stage from the set-up guide on the XNS website,
-while you explain the stage and help when one goes wrong.
+Set-up has six stages, the same six as the set-up guide on the XNS website. The user runs
+each stage from that guide, while you explain the stage and help when one goes wrong.
 
-1. **Check the machine.** The Relayer runs on Docker Engine with the compose plugin. Ports
-   8888, 9000 and 9443 have to be free, with at least 10 GB of free disk. A sandbox, a CI
-   runner or a throwaway VM loses the Relayer when it ends, so suggest a machine that stays.
-2. **Create the account.** The user picks a plan, creates the XNS account in their browser and
-   clicks the link in the verification email. Skip this stage for a user who already has an
-   account.
-3. **Start the Relayer.** It runs in Docker, together with its monitoring. If the machine
-   already runs a Relayer, ask whether the user wants to use it as it is or replace it.
-   Replacing it leaves the data directory in place.
-4. **Claim it.** The claim links the Relayer to the account. The user opens the claim link in
-   a browser where they are signed in to XNS and confirms it. If the page asks for a payment
-   method, the user adds a card there and returns to the claim page. A claim link that has
-   expired is replaced by starting the claim again.
-5. **Sign in to the dashboard.** The dashboard is on port 8888 of the machine that runs the
-   Relayer, over plain HTTP. S3 starts only after the claim and this sign-in.
-6. **Choose where the data lives.** The user picks storage hosts, for example by region or
-   durability, and sees how many hosts match before deciding.
-7. **Check that storage works.** Create a bucket, upload an object and read it back.
-8. **Make keys for S3 tools.** The user creates an S3 key pair in the dashboard.
+1. **Get Docker.** The Relayer runs on Docker Desktop on Windows or macOS, or on Docker
+   Engine with the compose plugin on Linux. Ports 8888, 9000 and 9443 have to be free, with at
+   least 10 GB of free disk and 4 GB of RAM (8 GB is better). A sandbox, a CI runner or a
+   throwaway VM loses the Relayer when it ends, so suggest a machine that stays.
+2. **Create the XNS account.** The user picks a plan, creates the account in their browser
+   and clicks the link in the verification email. Skip this stage for a user who already has
+   an account.
+3. **Start the Relayer.** The guide gives the released compose file and its settings file.
+   The Relayer runs in Docker, together with its monitoring, and its dashboard opens on port
+   8888 of that machine, over plain HTTP.
+4. **Claim the Relayer.** The user signs in to the dashboard, chooses "Connect to xns" there,
+   and confirms the claim in a browser where they are signed in to XNS. The claim link lasts
+   15 minutes; the dashboard gives a new one. If the claim page asks for a payment method, the
+   user adds a card there and returns to the claim page. S3 starts only after the sign-in and
+   the claim.
+5. **Check that storage works.** The user creates an S3 key pair in the dashboard, then
+   creates a bucket, uploads a file and reads it back with an S3 tool pointed at port 9000.
+6. **Know where things are.** On the machine that runs the Relayer, the dashboard is on port
+   8888 and the S3 endpoint on port 9000, both over plain HTTP.
 
-When stage 7 has passed, tell the user where things are, on the machine that runs the
-Relayer: the dashboard on port 8888 and the S3 endpoint on port 9000, both over plain HTTP.
+After set-up, the user can choose where the data lives. Host preferences, for example by
+region or durability, are in the dashboard.
 
 ## How to guide
 
 - Take the stages one at a time. The exact steps for each stage are in the set-up guide on
   the XNS website. Have the user follow the guide and tell you what they see.
 - Do not make up a compose file or Relayer settings. The released ones come with the guide.
+- If the machine already runs a Relayer, ask whether the user wants to keep using it. The
+  guide's last-resort step for starting completely fresh deletes the Relayer's database,
+  configuration, claim and stored objects. Never suggest that step on your own, and say what
+  it deletes if the user asks for it.
 - The plan choice does not change an account the user already has. Adding a card to a free
   tier account moves it to the free tier that can bill for use past the free amount, not to
   the USD 12 plan: tell the user so before they add one.
@@ -86,5 +90,5 @@ Relayer: the dashboard on port 8888 and the S3 endpoint on port 9000, both over 
 
 Ask the user what they see at the stage that failed. The usual causes are a port already in
 use, Docker not running, a user account that is not allowed to use Docker, and a claim or a
-dashboard sign-in that is not finished. The Relayer manual on the XNS website has a
-troubleshooting page.
+dashboard sign-in that is not finished. The set-up guide ends with common issues and quick
+fixes, and the XNS website has a troubleshooting page.

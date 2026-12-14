@@ -196,6 +196,8 @@ describe('listing', () => {
     const skillPlans = flat(section(read(SET_UP), '## Plans'));
     for (const s of [SKILL_SIX, SKILL_TWELVE]) assert.ok(skillPlans.includes(s), `set-up skill Plans lacks: ${s}`);
     assert.ok(skillPlans.includes('The pricing page on the XNS website holds the current terms.'));
+    const runPlans = flat(section(read(C_SET_UP), '## Plans'));
+    for (const s of [SKILL_SIX, SKILL_TWELVE, 'The pricing page on the XNS website holds the current terms.']) assert.ok(runPlans.includes(s), `connector set-up skill Plans lacks: ${s}`);
     assert.ok(plans.includes('The pricing page on the XNS website holds the current terms.'));
     const allowed = [
       DIR_SIX, DIR_TWELVE, DIR_CHOICE, SKILL_SIX, SKILL_TWELVE, 'USD 6 plan', 'USD 12 plan',
@@ -323,8 +325,6 @@ describe('listing', () => {
     }
   });
 
-  // The listed plugin is the two skills and nothing else, so each skill has to do its job with
-  // no tool in the conversation, and may use the connector's tools only when they are there.
   // The listed plugin is the two skills and nothing else. They explain and guide: they name no
   // tool, so nothing in the listing depends on a server the listing does not declare. The
   // skills that drive the connector's tools ship with the connector.
@@ -342,14 +342,23 @@ describe('listing', () => {
       assert.ok(guide.includes(s), `${SET_UP}: guide section lacks "${s}"`);
     }
     const stages = flat(section(setUp, '## The stages'));
-    for (let n = 1; n <= 8; n += 1) assert.ok(stages.includes(`${n}. **`), `stage ${n} missing`);
+    for (let n = 1; n <= 6; n += 1) assert.ok(stages.includes(`${n}. **`), `stage ${n} missing`);
+    assert.ok(!stages.includes('7. **'), 'more stages than the set-up guide has');
     assert.ok(stages.includes(GUIDE_POINTER), 'stages do not say where the exact steps are');
+    // The guide's order: the claim starts in the dashboard, and keys come before the storage check.
+    const at = (t) => { const i = stages.indexOf(t); assert.ok(i >= 0, `stages lack "${t}"`); return i; };
+    assert.ok(at('signs in to the dashboard, chooses "Connect to xns" there') < at('creates an S3 key pair in the dashboard, then creates a bucket'), 'claim and storage check out of order');
+    // Starting fresh deletes data: the skill never offers it on its own.
+    assert.ok(guide.includes('deletes the Relayer\'s database, configuration, claim and stored objects. Never suggest that step on your own'), 'no data-loss guard');
+    assert.ok(!flat(setUp).includes('leaves the data directory in place'), 'promises the data stays without saying how');
     assert.ok(flat(read(USE)).includes('Configuration page of the Relayer dashboard'), `${USE}: does not say where the changes are made`);
     // Each connector skill is gated on the tools being there and the user asking.
     for (const f of C_SKILLS) {
       const d = /^description:\s*(.+)$/m.exec(read(f))[1];
       assert.ok(d.includes('Use when the XNS Relayer tools are in the conversation and the user asks Claude to'), `${f}: not gated`);
       assert.ok(d.length <= 1024 && !d.includes(': '), `${f}: description shape`);
+      // With both plugins added, the tools skill wins over the guidance skill.
+      assert.ok(d.includes('With the tools present, this skill takes the place of'), `${f}: does not say it takes the place of the guidance`);
     }
   });
 
@@ -564,9 +573,17 @@ describe('listing', () => {
   test('marketplace descriptions equal the manifest descriptions', () => {
     const mk = json('.claude-plugin/marketplace.json');
     const d = json(PLUGIN_JSON).description;
-    assert.equal(mk.description, d);
     assert.equal(mk.plugins[0].description, d);
-    assert.equal(mk.plugins[1].description, json(CONNECTOR_JSON).description);
+    const c = json(CONNECTOR_JSON).description;
+    assert.equal(mk.plugins[1].description, c);
+    // The marketplace holds both plugins, so its own description names both and makes no
+    // claim that is true of only one.
+    for (const name of ['xns-storage', 'xns-relayer']) assert.ok(mk.description.includes(name), `marketplace description lacks ${name}`);
+    assert.ok(!/runs nothing|Skills only/.test(mk.description), 'marketplace description speaks for one plugin');
+    assert.ok(!/USD|\$\d|per TB/.test(mk.description), 'marketplace description carries a price');
+    // The connector brings its own skills; it no longer points at the other plugin for them.
+    assert.ok(c.includes('two skills that tell Claude how to use them'), 'connector description does not name its skills');
+    assert.ok(!c.includes('which carries the set-up and day-to-day skills'), 'connector description still points at xns-storage for the skills');
   });
 
   const ALLOWED_EXT = /\.(md|txt|json|ya?ml)$/i;
