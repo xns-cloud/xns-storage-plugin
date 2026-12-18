@@ -10,9 +10,10 @@ The connector runs `@xns-cloud/relayer-mcp` 0.22.2, and the plans carry their na
   from 15. The eight new ones work with the buckets and files stored through the Relayer:
   `list_buckets`, `list_objects`, `head_object`, `get_object`, `presign_url`,
   `create_bucket`, `put_object` and `delete_object`. `delete_object` deletes nothing unless
-  the assistant passes `confirm: true`, which it sets only after the user agrees.
+  the assistant passes `confirm: true`, and the tool tells the assistant to ask the user first.
+  The connector cannot check that the user agreed.
 - **The connector's listing text changed.** Its description in its manifest and in the
-  marketplace names the file tools and the confirmed delete. Its README gives 23 tools and says
+  marketplace names the file tools and that the delete tool asks first. Its README gives 23 tools and says
   what the file tools send and where, and that object text read with `get_object` becomes part
   of the conversation.
 - **The plans are named XNS Flow and XNS Hold**, with XNS Flow listed first, in both READMEs and

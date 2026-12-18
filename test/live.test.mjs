@@ -1,7 +1,8 @@
 // Network checks. Run: node --test test/live.test.mjs
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,7 +56,10 @@ describe('live', () => {
     const entry = await registryEntry();
     assert.ok(entry);
     assert.ok(entry.description && entry.description.length >= 20, `registry description too short: ${entry.description}`);
-    const published = flat(execFileSync('npm', ['view', `@xns-cloud/relayer-mcp@${PIN}`, 'readme'], { encoding: 'utf8', maxBuffer: 1 << 24 }));
+    // The README shipped in the pinned tarball: `npm view … readme` gives the package-level one.
+    const dir = mkdtempSync(path.join(tmpdir(), 'relayer-mcp-'));
+    const tgz = execFileSync('npm', ['pack', `@xns-cloud/relayer-mcp@${PIN}`, '--pack-destination', dir], { encoding: 'utf8' }).trim().split('\n').pop();
+    const published = flat(execFileSync('tar', ['-xzOf', path.join(dir, tgz), 'package/README.md'], { encoding: 'utf8', maxBuffer: 1 << 24 }));
     const root = flat(read('README.md'));
     for (const [name, line] of [['XNS Flow', PRICE], ['XNS Hold', SIX_PRICE]]) {
       assert.ok(published.includes(line), `relayer-mcp ${PIN} README: ${name} price line differs`);

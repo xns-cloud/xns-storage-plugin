@@ -319,7 +319,7 @@ describe('listing', () => {
     }
     for (const s of [
       '`get_host_tags`, `configure_vpd`, `describe_settings`, `update_settings`, `restart_service`, `manage_backups` and `setup_cli_credentials` send it to the Relayer address set in the server',
-      '`verify_storage` sends the server\'s sign-in only to that same address',
+      '`verify_storage` sends the server\'s sign-in only to `http://localhost:8888`, even when the server is set to another Relayer address',
       'a token you pass to it yourself goes to the Relayer address you pass, which must be',
       'No tool follows a redirect on a request that carries the sign-in token',
       'Two inputs take any address, and neither gets the token',

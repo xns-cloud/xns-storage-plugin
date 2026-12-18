@@ -5,7 +5,7 @@ The connector for [XNS](https://xns.tech) Storage. It runs the XNS Relayer MCP s
 source, [source code](https://github.com/xns-cloud/relayer-mcp)) on your computer: 23 tools.
 Fifteen install, sign in to, check, configure, restart and back up the Relayer. Eight work with
 the buckets and files stored through it: list, read, upload, create a bucket, make a
-time-limited link and delete. A file is deleted only after you agree to it.
+time-limited link and delete. The delete tool tells Claude to ask you first.
 
 It brings two skills that tell Claude how to use the tools: `run-xns-set-up` runs the set-up,
 and `run-xns-relayer-changes` changes a running Relayer (settings, restarts, configuration
@@ -60,9 +60,9 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
   `describe_settings`, `update_settings`, `restart_service`, `manage_backups` and
   `setup_cli_credentials` send it to the Relayer address set in the server,
   `http://localhost:8888` by default; the caller cannot change the host (`setup_cli_credentials`
-  lets you pick only the port). `verify_storage` sends the server's sign-in only to that same
-  address; a token you pass to it yourself goes to the Relayer address you pass, which must be
-  `localhost`, loopback, a private (RFC 1918) address or `*.local`. No tool follows a
+  lets you pick only the port). `verify_storage` sends the server's sign-in only to
+  `http://localhost:8888`, even when the server is set to another Relayer address; a token you
+  pass to it yourself goes to the Relayer address you pass, which must be `localhost`, loopback, a private (RFC 1918) address or `*.local`. No tool follows a
   redirect on a request that carries the sign-in token. Two
   inputs take any address, and neither gets the token: the host of the health check and the S3
   endpoint of the storage test. A custom compose file URL for install is taken only from https
@@ -85,7 +85,8 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
   becomes part of the conversation; a larger or binary object returns only its details.
   `put_object` uploads text, or a local file you name by its full path, and refuses files in
   key folders such as `~/.xns`, `~/.ssh` and `~/.aws`. `delete_object` deletes nothing unless
-  Claude passes `confirm: true`, which it sets only after you agree. An upload link from
+  Claude passes `confirm: true`. The tool tells Claude to ask you first and set it only after
+  you agree; the connector cannot check that you did. An upload link from
   `presign_url` lets anyone holding it write that object until the link expires.
 - **Does not** collect telemetry, analytics or crash reports. The default compose download asks
   for `docker-compose.yml?src=mcp`: `src=mcp` is a fixed source tag, the same for every user
