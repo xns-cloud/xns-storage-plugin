@@ -62,8 +62,8 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
   `http://localhost:8888` by default; the caller cannot change the host (`setup_cli_credentials`
   lets you pick only the port). `verify_storage` sends the server's sign-in only to that same
   address; a token you pass to it yourself goes to the Relayer address you pass, which must be
-  `localhost`, loopback, a private (RFC 1918) address or `*.local`. `verify_storage` and
-  `setup_cli_credentials` refuse a redirect the Relayer returns; the other tools follow one. Two
+  `localhost`, loopback, a private (RFC 1918) address or `*.local`. No tool follows a
+  redirect on a request that carries the sign-in token. Two
   inputs take any address, and neither gets the token: the host of the health check and the S3
   endpoint of the storage test. A custom compose file URL for install is taken only from https
   on `releases.xns.tech`, a `file://` path to a `.yml` or `.yaml` file, or a loopback,
@@ -79,8 +79,9 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
 - **Reads and writes your files** when you ask. The file tools (`list_buckets`,
   `list_objects`, `head_object`, `get_object`, `presign_url`, `create_bucket`, `put_object`
   and `delete_object`) sign S3 requests with the keys of the active profile in
-  `~/.xns/credentials` and send them to that profile's S3 endpoint; they never send the sign-in
-  token. `get_object` returns a text object of up to 1 MiB to Claude in its reply, so that text
+  `~/.xns/credentials` and send them to the S3 endpoint in `XNS_S3_ENDPOINT` when that is set in
+  the server's environment, otherwise to the profile's endpoint, otherwise to
+  `http://localhost:9000`. They never send the sign-in token. `get_object` returns a text object of up to 1 MiB to Claude in its reply, so that text
   becomes part of the conversation; a larger or binary object returns only its details.
   `put_object` uploads text, or a local file you name by its full path, and refuses files in
   key folders such as `~/.xns`, `~/.ssh` and `~/.aws`. `delete_object` deletes nothing unless

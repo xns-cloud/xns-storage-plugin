@@ -321,7 +321,7 @@ describe('listing', () => {
       '`get_host_tags`, `configure_vpd`, `describe_settings`, `update_settings`, `restart_service`, `manage_backups` and `setup_cli_credentials` send it to the Relayer address set in the server',
       '`verify_storage` sends the server\'s sign-in only to that same address',
       'a token you pass to it yourself goes to the Relayer address you pass, which must be',
-      '`verify_storage` and `setup_cli_credentials` refuse a redirect the Relayer returns; the other tools follow one',
+      'No tool follows a redirect on a request that carries the sign-in token',
       'Two inputs take any address, and neither gets the token',
       'A custom compose file URL for install is taken only from https on `releases.xns.tech`',
       'only when `setup_cli_credentials` runs. It uses the server\'s own sign-in',

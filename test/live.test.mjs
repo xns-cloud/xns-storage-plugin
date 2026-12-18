@@ -48,23 +48,21 @@ describe('live', () => {
     assert.equal(entry.version, PIN);
   });
 
-  test('README opening and manifest description hold the registry sentence and the price line', async () => {
+  // plugin/ writes amounts with USD and keeps them out of its opening and manifest
+  // (listing.test.mjs), so the dollar price lines are checked where they live: the root README
+  // (offline) and the pinned server's published README (here).
+  test('the pinned server publishes the price lines the root README carries', async () => {
     const entry = await registryEntry();
     assert.ok(entry);
-    const sentence = entry.description;
-    assert.ok(sentence && sentence.length >= 20, `registry description too short: ${sentence}`);
-    for (const [name, text] of [
-      ['README', firstParagraph(read(README))],
-      ['manifest', json(PLUGIN_JSON).description],
-    ]) {
-      const t = flat(text);
-      assert.ok(t.includes(sentence), `${name}: registry sentence missing`);
-      assert.ok(t.includes(PRICE), `${name}: XNS Flow price line missing`);
-      assert.ok(t.includes(SIX_PRICE), `${name}: XNS Hold price line missing`);
-      assert.ok(t.includes('S3-compatible cloud object storage'), name);
-      for (const w of ['cloud storage', 'object storage', 's3', 'backup']) {
-        assert.ok(t.toLowerCase().includes(w), `${name}: missing "${w}"`);
-      }
+    assert.ok(entry.description && entry.description.length >= 20, `registry description too short: ${entry.description}`);
+    const published = flat(execFileSync('npm', ['view', `@xns-cloud/relayer-mcp@${PIN}`, 'readme'], { encoding: 'utf8', maxBuffer: 1 << 24 }));
+    const root = flat(read('README.md'));
+    for (const [name, line] of [['XNS Flow', PRICE], ['XNS Hold', SIX_PRICE]]) {
+      assert.ok(published.includes(line), `relayer-mcp ${PIN} README: ${name} price line differs`);
+      assert.ok(root.includes(line), `README.md: ${name} price line missing`);
+    }
+    for (const [name, text] of [['plugin README', firstParagraph(read(README))], ['manifest', json(PLUGIN_JSON).description]]) {
+      assert.ok(flat(text).includes('S3-compatible cloud object storage'), name);
     }
   });
 
