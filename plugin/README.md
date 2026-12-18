@@ -38,16 +38,17 @@ yourself, in your browser, on the XNS website. Claude never sees your password o
 
 ## Plans
 
-- The USD 6 plan: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new
-  accounts. 30-day minimum retention, no early-delete fee.
-- The USD 12 plan: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee
-  for reading your data back. No request fees. 30-day minimum retention, no early-delete fee.
+- XNS Flow: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee for
+  reading your data back. No request fees. 30-day minimum retention, no early-delete fee.
   Egress is unlimited for ordinary use. If one account's traffic ever puts service to other
   customers at risk, we'll contact you and may limit it.
+- XNS Hold: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new
+  accounts. Egress is free up to 1x the data you store each month. 30-day minimum retention,
+  no early-delete fee.
 
-Choose the USD 6 plan for backups, archives and trying XNS out. Choose the USD 12 plan for
-data you read often, such as AI agents and RAG. The pricing page on the XNS website holds the
-current terms.
+Choose XNS Flow for data you read often, such as AI agents and RAG. Choose XNS Hold for
+backups, archives and trying XNS out. The pricing page on the XNS website holds the current
+terms.
 
 ## What's inside
 

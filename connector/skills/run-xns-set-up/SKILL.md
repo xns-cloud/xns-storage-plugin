@@ -27,14 +27,14 @@ or durability. This skill runs the set-up with the tools of the `xns-relayer` co
 XNS has two plans. Give both in a line each before the user creates an account, and wait for
 the user to choose.
 
-- **USD 6 plan**: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new
-  accounts. 30-day minimum retention, no early-delete fee. For backups, archives and trying
-  XNS out.
-- **USD 12 plan**: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee
+- **XNS Flow**: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee
   for reading the data back. No request fees. 30-day minimum retention, no early-delete fee.
   Egress is unlimited for ordinary use; if one account's traffic ever puts service to other
   customers at risk, XNS contacts the customer and may limit it. This plan has no free tier,
   so the claim page asks for a card. For data read often, such as AI agents and RAG.
+- **XNS Hold**: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new
+  accounts. Egress is free up to 1x the data stored each month. 30-day minimum retention, no
+  early-delete fee. For backups, archives and trying XNS out.
 
 The pricing page on the XNS website holds the current terms.
 
@@ -48,8 +48,8 @@ Run the stages in this order. Read every line of each result.
    daemon is on another machine, the set-up has to run on that machine.
 2. **Create the account**: skip this stage for a user who already has an account. Unless the
    user has already said, ask which plan they want and wait for the answer. Then run
-   `start_registration` with the plan they picked, `plan: "six"` for the USD 6 plan or
-   `plan: "twelve"` for the USD 12 plan. Pass on the `plan_note` in the reply, then give them
+   `start_registration` with the plan they picked, `plan: "twelve"` for XNS Flow or
+   `plan: "six"` for XNS Hold. Pass on the `plan_note` in the reply, then give them
    the sign-up link. If the tool refuses the plan, or the reply has no `plan_note`, the
    connector is too old to choose the plan: tell the user it has to be updated first. Then
    `check_email_verified`: poll while they click the verification link.
@@ -71,7 +71,7 @@ Run the stages in this order. Read every line of each result.
    adds a card, then returns to the claim page. If the link has expired, run this stage again
    with the same plan. The plan choice does not change an existing account. Adding a card to a
    free tier account moves it to the free tier that can bill for use past the free amount, not
-   to the USD 12 plan: tell the user so before they add one.
+   to XNS Flow: tell the user so before they add one.
 5. **Sign in to the dashboard**: have the user sign in with the same account. The dashboard
    is on the machine that runs the Relayer, over plain HTTP, on port 8888 unless the Relayer
    uses another dashboard port. S3 starts only after the claim and this sign-in.

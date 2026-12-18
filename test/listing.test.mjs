@@ -14,19 +14,21 @@ const json = (p) => JSON.parse(read(p));
 const git = (...args) => execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const flat = (s) => s.replace(/\s+/g, ' ');
 
-const PRICE = 'The $12 plan: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee.';
-const SIX_PRICE = 'The $6 plan: $6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee.';
-const CHOICE = 'Choose the $6 plan for backups, archives and trying XNS out. Choose the $12 plan for data you read often, such as AI agents and RAG.';
+const PRICE = 'XNS Flow: $12.00 per TB per month (1 TB = 1024 GB). Unlimited downloads. No request fees. 30-day minimum retention, no early-delete fee.';
+const SIX_PRICE = 'XNS Hold: $6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. Downloads are free up to 1x the data you store each month. 30-day minimum retention, no early-delete fee.';
+const CHOICE = 'Choose XNS Flow for data you read often, such as AI agents and RAG. Choose XNS Hold for backups, archives and trying XNS out.';
 const FAIR_USE = "Downloads are unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it.";
 // plugin/ states the same terms with no dollar sign: a dollar sign and a digit in a skill reads
 // as an argument placeholder, and the plugin directory refuses some words ("download").
-const DIR_SIX = 'The USD 6 plan: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee.';
-const DIR_TWELVE = 'The USD 12 plan: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee for reading your data back. No request fees. 30-day minimum retention, no early-delete fee.';
+const DIR_SIX = 'XNS Hold: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. Egress is free up to 1x the data you store each month. 30-day minimum retention, no early-delete fee.';
+const DIR_TWELVE = 'XNS Flow: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee for reading your data back. No request fees. 30-day minimum retention, no early-delete fee.';
 const DIR_FAIR_USE = "Egress is unlimited for ordinary use. If one account's traffic ever puts service to other customers at risk, we'll contact you and may limit it.";
-const DIR_CHOICE = 'Choose the USD 6 plan for backups, archives and trying XNS out. Choose the USD 12 plan for data you read often, such as AI agents and RAG.';
-const SKILL_SIX = '**USD 6 plan**: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. 30-day minimum retention, no early-delete fee. For backups, archives and trying XNS out.';
-const SKILL_TWELVE = "**USD 12 plan**: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee for reading the data back. No request fees. 30-day minimum retention, no early-delete fee. Egress is unlimited for ordinary use; if one account's traffic ever puts service to other customers at risk, XNS contacts the customer and may limit it.";
+const DIR_CHOICE = CHOICE;
+const SKILL_SIX = '**XNS Hold**: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new accounts. Egress is free up to 1x the data stored each month. 30-day minimum retention, no early-delete fee. For backups, archives and trying XNS out.';
+const SKILL_TWELVE = "**XNS Flow**: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee for reading the data back. No request fees. 30-day minimum retention, no early-delete fee. Egress is unlimited for ordinary use; if one account's traffic ever puts service to other customers at risk, XNS contacts the customer and may limit it.";
+// The names the plans had before XNS Flow and XNS Hold. Only the changelog still uses them.
 const PLAN_NAMES = ['$6 plan', '$12 plan'];
+const OLD_PLAN_NAMES = [...PLAN_NAMES, 'USD 6 plan', 'USD 12 plan'];
 const REGISTRY_PRICES = '$6 or $12 per TB a month';
 const SET_UP = 'plugin/skills/set-up-xns-storage/SKILL.md';
 const USE = 'plugin/skills/use-xns-storage/SKILL.md';
@@ -39,16 +41,17 @@ const TOOLS = [
   'check_prerequisites', 'start_registration', 'check_email_verified', 'install_relayer',
   'check_relayer_health', 'start_claim', 'check_claim_status', 'get_host_tags', 'configure_vpd',
   'verify_storage', 'setup_cli_credentials', 'describe_settings', 'update_settings',
-  'restart_service', 'manage_backups',
+  'restart_service', 'manage_backups', 'list_buckets', 'list_objects', 'head_object', 'get_object',
+  'presign_url', 'create_bucket', 'put_object', 'delete_object',
 ];
 const EXEMPT = ['ui_port', 's3_port', 'dry_run', 'require_restart', 'endpoint_url', 'compose_url', 'plan_note', 'setup_cli'];
 const PLUGIN_JSON = 'plugin/.claude-plugin/plugin.json';
 const README = 'plugin/README.md';
-const RELAYER_MCP_VERSION = '0.16.0';
+const RELAYER_MCP_VERSION = '0.22.2';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 // The connector's listing leads to its own guide (the folder page shows it).
 const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/tree/main/connector';
 // The skills plugin's listing leads to the set-up guide the skills send people to.
@@ -170,8 +173,8 @@ describe('listing', () => {
     ].map((f) => [f, read(f)]);
     for (const f of extraFiles()) files.push([f, absRead(f)]);
     const root = flat(read('README.md'));
-    assert.ok(root.includes(`${PRICE} ${FAIR_USE}`), 'README.md: $12 price line or fair-use sentence missing');
-    assert.ok(root.includes(SIX_PRICE), 'README.md: $6 price line missing');
+    assert.ok(root.includes(`${PRICE} ${FAIR_USE}`), 'README.md: XNS Flow price line or fair-use sentence missing');
+    assert.ok(root.includes(SIX_PRICE), 'README.md: XNS Hold price line missing');
     assert.ok(root.includes(CHOICE), 'README.md: which plan suits whom is missing');
     for (const [f, raw] of files) {
       const text = flat(raw);
@@ -207,7 +210,7 @@ describe('listing', () => {
     for (const s of [SKILL_SIX, SKILL_TWELVE, 'The pricing page on the XNS website holds the current terms.']) assert.ok(runPlans.includes(s), `connector set-up skill Plans lacks: ${s}`);
     assert.ok(plans.includes('The pricing page on the XNS website holds the current terms.'));
     const allowed = [
-      DIR_SIX, DIR_TWELVE, DIR_CHOICE, SKILL_SIX, SKILL_TWELVE, 'USD 6 plan', 'USD 12 plan',
+      DIR_SIX, DIR_TWELVE, DIR_CHOICE, SKILL_SIX, SKILL_TWELVE,
     ];
     for (const [f, text] of [[README, readme], [SET_UP, setUp], [USE, flat(read(USE))], ...C_SKILLS.map((c) => [c, flat(read(c))])]) {
       const spans = [];
@@ -224,6 +227,13 @@ describe('listing', () => {
     ];
     for (const [name, d] of descriptions) {
       assert.ok(!/USD|\$|\bper TB\b|\bfree tier\b|\d+\s*(?:GB|TB)\b/i.test(d), `${name} carries a price or an allowance`);
+    }
+  });
+
+  test('the old plan names appear only in the changelog', () => {
+    for (const f of trackedText().filter((f) => f !== 'CHANGELOG.md')) {
+      const text = flat(read(f));
+      for (const n of OLD_PLAN_NAMES) assert.ok(!text.includes(n), `${f}: old plan name "${n}"`);
     }
   });
 
@@ -449,7 +459,7 @@ describe('listing', () => {
   test('connector set-up skill asks which plan first and passes the answer to both tools', () => {
     const steps = flat(section(read(C_SET_UP), '## The stages'));
     const asks = steps.indexOf('ask which plan they want and wait for the answer');
-    const signUp = steps.indexOf('`start_registration` with the plan they picked, `plan: "six"` for the USD 6 plan or `plan: "twelve"` for the USD 12 plan');
+    const signUp = steps.indexOf('`start_registration` with the plan they picked, `plan: "twelve"` for XNS Flow or `plan: "six"` for XNS Hold');
     const claim = steps.indexOf('`start_claim` with the same plan');
     assert.ok(asks >= 0 && asks < signUp && signUp < claim, `order: ${[asks, signUp, claim]}`);
     // No later stage names a plan of its own: the choice is the user's.
@@ -461,7 +471,7 @@ describe('listing', () => {
       'If the page or a tool says a payment method is needed, the user adds a card, then returns to the claim page',
       'run this stage again with the same plan',
       'If you passed a plan, pass on the `plan_note` in the reply; then give the user the claim link',
-      'not to the USD 12 plan: tell the user so before they add one.',
+      'not to XNS Flow: tell the user so before they add one.',
       'skip this stage for a user who already has an account',
     ]) {
       assert.ok(steps.includes(s), s);

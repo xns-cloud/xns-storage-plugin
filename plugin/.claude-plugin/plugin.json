@@ -1,7 +1,7 @@
 {
   "name": "xns-storage",
   "displayName": "XNS Storage",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Get started with XNS Storage, S3-compatible cloud object storage where you choose the storage hosts by region or durability. Claude explains the plans, walks you through creating your account and starting your Relayer gateway, and gives the endpoint settings for the AWS CLI, boto3, rclone, restic and backup software. You create the account and choose the plan yourself. Skills only: this plugin runs nothing and sends nothing.",
   "author": {
     "name": "XNS",

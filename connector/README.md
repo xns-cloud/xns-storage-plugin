@@ -2,8 +2,10 @@
 
 The connector for [XNS](https://xns.tech) Storage. It runs the XNS Relayer MCP server
 ([`@xns-cloud/relayer-mcp`](https://www.npmjs.com/package/@xns-cloud/relayer-mcp), open
-source, [source code](https://github.com/xns-cloud/relayer-mcp)) on your computer: 15 tools for
-install, sign-in, health checks, settings, restarts and configuration backups of the Relayer.
+source, [source code](https://github.com/xns-cloud/relayer-mcp)) on your computer: 23 tools.
+Fifteen install, sign in to, check, configure, restart and back up the Relayer. Eight work with
+the buckets and files stored through it: list, read, upload, create a bucket, make a
+time-limited link and delete. A file is deleted only after you agree to it.
 
 It brings two skills that tell Claude how to use the tools: `run-xns-set-up` runs the set-up,
 and `run-xns-relayer-changes` changes a running Relayer (settings, restarts, configuration
@@ -37,7 +39,7 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
 
 ## What this connector runs, sends and fetches
 
-- **Runs** the MCP server with `npx -y @xns-cloud/relayer-mcp@0.16.0`, which downloads that
+- **Runs** the MCP server with `npx -y @xns-cloud/relayer-mcp@0.22.2`, which downloads that
   exact version from the npm registry.
 - **Starts Docker containers** on your machine when you ask Claude to install the Relayer. It
   writes `docker-compose.yml` and `.env` to the install directory. The release compose pulls
@@ -53,7 +55,7 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
 - **Contacts** `auth.xns.tech` for sign-in (in your browser, with PKCE), `console.xns.tech`
   to claim your Relayer, `releases.xns.tech` to download the compose bundle and images, and
   Docker Hub for the `prom/node-exporter` image. Reading or changing your Relayer's settings goes
-  to the Relayer itself.
+  to the Relayer itself, and the file tools go to your S3 endpoint.
 - **Sends your sign-in token to your Relayer.** `get_host_tags`, `configure_vpd`,
   `describe_settings`, `update_settings`, `restart_service`, `manage_backups` and
   `setup_cli_credentials` send it to the Relayer address set in the server,
@@ -74,11 +76,21 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
   otherwise in a new profile (`xns-cli`, then `xns-cli-2`). A file that is not an XNS credentials
   file is left as it is. The `run-xns-set-up` skill offers it as an optional step once the claim is
   complete.
+- **Reads and writes your files** when you ask. The file tools (`list_buckets`,
+  `list_objects`, `head_object`, `get_object`, `presign_url`, `create_bucket`, `put_object`
+  and `delete_object`) sign S3 requests with the keys of the active profile in
+  `~/.xns/credentials` and send them to that profile's S3 endpoint; they never send the sign-in
+  token. `get_object` returns a text object of up to 1 MiB to Claude in its reply, so that text
+  becomes part of the conversation; a larger or binary object returns only its details.
+  `put_object` uploads text, or a local file you name by its full path, and refuses files in
+  key folders such as `~/.xns`, `~/.ssh` and `~/.aws`. `delete_object` deletes nothing unless
+  Claude passes `confirm: true`, which it sets only after you agree. An upload link from
+  `presign_url` lets anyone holding it write that object until the link expires.
 - **Does not** collect telemetry, analytics or crash reports. The default compose download asks
   for `docker-compose.yml?src=mcp`: `src=mcp` is a fixed source tag, the same for every user
   and carrying no identifier, used only to count downloads by how they were made. The `.env`
   download and a compose file URL you pass carry no tag. Sign-in tokens stay in memory
-  and are discarded when the server exits. Your stored objects never pass through the connector.
+  and are discarded when the server exits. Object data passes through the connector only when `get_object` or `put_object` runs.
 
 ## Privacy policy
 

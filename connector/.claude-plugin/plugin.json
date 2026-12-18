@@ -1,8 +1,8 @@
 {
   "name": "xns-relayer",
   "displayName": "XNS Relayer connector",
-  "version": "0.7.0",
-  "description": "The connector for XNS Storage: the XNS Relayer MCP server, with 15 tools that install, link, check and manage the Relayer on your computer, and two skills that tell Claude how to use them. The xns-storage plugin, which explains XNS Storage and guides a set-up by hand, works with or without it.",
+  "version": "0.8.0",
+  "description": "The connector for XNS Storage: the XNS Relayer MCP server, with 23 tools that install, link, check and manage the Relayer on your computer and read and write the files in your buckets (a delete needs your go-ahead), and two skills that tell Claude how to use them. The xns-storage plugin, which explains XNS Storage and guides a set-up by hand, works with or without it.",
   "author": {
     "name": "SCP Corp",
     "url": "https://xns.tech"

@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.8.0] - 2026-12-17
+
+The connector runs `@xns-cloud/relayer-mcp` 0.22.2, and the plans carry their names.
+
+### Changed
+
+- **The connector pins `@xns-cloud/relayer-mcp@0.22.2`** (was 0.16.0). It has 23 tools, up
+  from 15. The eight new ones work with the buckets and files stored through the Relayer:
+  `list_buckets`, `list_objects`, `head_object`, `get_object`, `presign_url`,
+  `create_bucket`, `put_object` and `delete_object`. `delete_object` deletes nothing unless
+  the assistant passes `confirm: true`, which it sets only after the user agrees.
+- **The connector's listing text changed.** Its description in its manifest and in the
+  marketplace names the file tools and the confirmed delete. Its README gives 23 tools and says
+  what the file tools send and where, and that object text read with `get_object` becomes part
+  of the conversation.
+- **The plans are named XNS Flow and XNS Hold**, with XNS Flow listed first, in both READMEs and
+  both set-up skills. XNS Flow is the plan that was called the $12 plan, and XNS Hold the $6
+  plan with the 100 GB free tier. XNS Hold's terms now say that downloads are free up to 1x the
+  data stored each month; `plugin/` and the skills call it egress. The plan values the tools
+  take stay `"twelve"` and `"six"`.
+- The tests check the 23 tool names and the new plan wording, and that no file outside this
+  changelog uses the old plan names.
+
 ## [0.7.0] - 2026-12-13
 
 `xns-storage` (the `plugin/` folder) is rewritten against the Claude plugin directory's

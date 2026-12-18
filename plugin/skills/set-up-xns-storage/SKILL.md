@@ -27,14 +27,14 @@ or durability.
 XNS has two plans. Give both in a line each when the user asks about them, and before they
 create an account. Wait for the user to choose.
 
-- **USD 6 plan**: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new
-  accounts. 30-day minimum retention, no early-delete fee. For backups, archives and trying
-  XNS out.
-- **USD 12 plan**: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee
+- **XNS Flow**: USD 12.00 per TB per month (1 TB = 1024 GB). Unlimited egress, with no fee
   for reading the data back. No request fees. 30-day minimum retention, no early-delete fee.
   Egress is unlimited for ordinary use; if one account's traffic ever puts service to other
   customers at risk, XNS contacts the customer and may limit it. This plan has no free tier,
   so the claim page asks for a card. For data read often, such as AI agents and RAG.
+- **XNS Hold**: USD 6.00 per TB per month (1 TB = 1024 GB), with a 100 GB free tier for new
+  accounts. Egress is free up to 1x the data stored each month. 30-day minimum retention, no
+  early-delete fee. For backups, archives and trying XNS out.
 
 The pricing page on the XNS website holds the current terms. If the user reports different
 terms from that page, the page is right.
@@ -81,7 +81,7 @@ region or durability, are in the dashboard.
   it deletes if the user asks for it.
 - The plan choice does not change an account the user already has. Adding a card to a free
   tier account moves it to the free tier that can bill for use past the free amount, not to
-  the USD 12 plan: tell the user so before they add one.
+  XNS Flow: tell the user so before they add one.
 - This skill explains and guides. It runs nothing on the user's machine.
 - XNS also publishes an open source connector for Claude Code and Cowork, named
   `xns-relayer`, that lets Claude run the stages on the user's computer. It is separate from
