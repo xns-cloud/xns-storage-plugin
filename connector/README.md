@@ -62,7 +62,8 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
   `http://localhost:8888` by default; the caller cannot change the host (`setup_cli_credentials`
   lets you pick only the port). `verify_storage` sends the server's sign-in only to
   `http://localhost:8888`, even when the server is set to another Relayer address; a token you
-  pass to it yourself goes to the Relayer address you pass, which must be `localhost`, loopback, a private (RFC 1918) address or `*.local`. No tool follows a
+  pass to it yourself goes to the Relayer address you pass, which must be `localhost`,
+  loopback, a private (RFC 1918) address, `*.local` or `host.docker.internal`. No tool follows a
   redirect on a request that carries the sign-in token. Two
   inputs take any address, and neither gets the token: the host of the health check and the S3
   endpoint of the storage test. A custom compose file URL for install is taken only from https
