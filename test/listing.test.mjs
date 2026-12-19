@@ -47,11 +47,11 @@ const TOOLS = [
 const EXEMPT = ['ui_port', 's3_port', 'dry_run', 'require_restart', 'endpoint_url', 'compose_url', 'plan_note', 'setup_cli'];
 const PLUGIN_JSON = 'plugin/.claude-plugin/plugin.json';
 const README = 'plugin/README.md';
-const RELAYER_MCP_VERSION = '0.22.2';
+const RELAYER_MCP_VERSION = '0.22.3';
 const CONNECTOR_JSON = 'connector/.claude-plugin/plugin.json';
 const CONNECTOR_README = 'connector/README.md';
 const MCP = 'connector/.mcp.json';
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 // The connector's listing leads to its own guide (the folder page shows it).
 const CONNECTOR_LINK = 'https://github.com/xns-cloud/xns-storage-plugin/tree/main/connector';
 // The skills plugin's listing leads to the set-up guide the skills send people to.
@@ -319,7 +319,7 @@ describe('listing', () => {
     }
     for (const s of [
       '`get_host_tags`, `configure_vpd`, `describe_settings`, `update_settings`, `restart_service`, `manage_backups` and `setup_cli_credentials` send it to the Relayer address set in the server',
-      '`verify_storage` sends the server\'s sign-in only to `http://localhost:8888`, even when the server is set to another Relayer address',
+      '`verify_storage` sends the server\'s sign-in only to the Relayer address set in the server, and tests that Relayer by default',
       'a token you pass to it yourself goes to the Relayer address you pass, which must be',
       'No tool follows a redirect on a request that carries the sign-in token',
       'Two inputs take any address, and neither gets the token',

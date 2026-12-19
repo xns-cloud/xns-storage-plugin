@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1] - 2026-12-18
+
+### Changed
+
+- **The connector pins `@xns-cloud/relayer-mcp@0.22.3`** (was 0.22.2). In 0.22.3,
+  `verify_storage` tests the Relayer address set in the server instead of always
+  `http://localhost:8888`, and sends the server's sign-in only there. The connector README says so.
+
 ## [0.8.0] - 2026-12-17
 
 The connector runs `@xns-cloud/relayer-mcp` 0.22.2, and the plans carry their names.

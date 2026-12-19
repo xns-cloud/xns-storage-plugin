@@ -39,7 +39,7 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
 
 ## What this connector runs, sends and fetches
 
-- **Runs** the MCP server with `npx -y @xns-cloud/relayer-mcp@0.22.2`, which downloads that
+- **Runs** the MCP server with `npx -y @xns-cloud/relayer-mcp@0.22.3`, which downloads that
   exact version from the npm registry.
 - **Starts Docker containers** on your machine when you ask Claude to install the Relayer. It
   writes `docker-compose.yml` and `.env` to the install directory. The release compose pulls
@@ -61,7 +61,7 @@ In Cowork (the Claude desktop app), open the Plugins page, add the GitHub market
   `setup_cli_credentials` send it to the Relayer address set in the server,
   `http://localhost:8888` by default; the caller cannot change the host (`setup_cli_credentials`
   lets you pick only the port). `verify_storage` sends the server's sign-in only to
-  `http://localhost:8888`, even when the server is set to another Relayer address; a token you
+  the Relayer address set in the server, and tests that Relayer by default; a token you
   pass to it yourself goes to the Relayer address you pass, which must be `localhost`,
   loopback, a private (RFC 1918) address, `*.local` or `host.docker.internal`. No tool follows a
   redirect on a request that carries the sign-in token. Two
