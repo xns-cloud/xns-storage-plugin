@@ -319,8 +319,10 @@ describe('listing', () => {
     }
     for (const s of [
       '`get_host_tags`, `configure_vpd`, `describe_settings`, `update_settings`, `restart_service`, `manage_backups` and `setup_cli_credentials` send it to the Relayer address set in the server',
-      '`verify_storage` sends the server\'s sign-in only to the Relayer address set in the server, and tests that Relayer by default',
-      'a token you pass to it yourself goes to the Relayer address you pass, which must be',
+      '`verify_storage` sends the server\'s sign-in only to the Relayer address set in the server',
+      'set `XNS_S3_ENDPOINT` for a Relayer reached over https',
+      'With neither set, the test goes to the S3 port of the Docker host, which may be another machine',
+      'A token you pass to it yourself goes to the Relayer address you pass, which must be',
       'No tool follows a redirect on a request that carries the sign-in token',
       'Two inputs take any address, and neither gets the token',
       'A custom compose file URL for install is taken only from https on `releases.xns.tech`',

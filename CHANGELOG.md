@@ -6,7 +6,10 @@
 
 - **The connector pins `@xns-cloud/relayer-mcp@0.22.3`** (was 0.22.2). In 0.22.3,
   `verify_storage` tests the Relayer address set in the server instead of always
-  `http://localhost:8888`, and sends the server's sign-in only there. The connector README says so.
+  `http://localhost:8888`, and sends the server's sign-in only there. The connector README says
+  so, and that a Relayer reached over https needs `XNS_S3_ENDPOINT` set, because the derived
+  endpoint is port 9000, which is plain HTTP. With neither variable set, the storage test goes to
+  the Docker host, which may be another machine.
 
 ## [0.8.0] - 2026-12-17
 
